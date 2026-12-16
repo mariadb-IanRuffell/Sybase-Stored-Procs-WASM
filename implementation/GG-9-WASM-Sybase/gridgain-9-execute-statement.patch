@@ -222,10 +222,10 @@ index f7932e0cd0..5750a69546 100644
          }
 diff --git a/modules/sql-engine/src/integrationTest/java/org/apache/ignite/internal/sql/engine/execute/ItSqlExecuteTest.java b/modules/sql-engine/src/integrationTest/java/org/apache/ignite/internal/sql/engine/execute/ItSqlExecuteTest.java
 new file mode 100644
-index 0000000000..8b711fb286
+index 0000000000..d6e3cd6761
 --- /dev/null
 +++ b/modules/sql-engine/src/integrationTest/java/org/apache/ignite/internal/sql/engine/execute/ItSqlExecuteTest.java
-@@ -0,0 +1,112 @@
+@@ -0,0 +1,207 @@
 +/*
 + *  Copyright (C) GridGain Systems. All Rights Reserved.
 + *  _________        _____ __________________        _____
@@ -320,6 +320,101 @@ index 0000000000..8b711fb286
 +    @Test
 +    void badUnitFormatFails() {
 +        assertThrows(Exception.class, () -> sql("EXECUTE '" + EchoJob.class.getName() + "' UNITS 'oops'"));
++    }
++
++    private static final String ROWS_JOB_JSON = "{\"node\":\"n\",\"status\":0,\"outputs\":{},\"result_sets\":["
++            + "{\"columns\":[\"id\",\"name\",\"total\"],\"rows\":[[1,\"ann\",10.50],[2,\"bob\",20.25],[3,null,5]]},"
++            + "{\"columns\":[\"k\"],\"rows\":[[7]]}]}";
++
++    private static String rowsCall(String columns, int resultSet) {
++        return "EXECUTE_JOB('" + RowsJob.class.getName() + "', '', NULL, '" + columns + "', " + resultSet + ")";
++    }
++
++    @Test
++    void tableFunctionReturnsTypedRows() {
++        List<List<Object>> rows = sql("SELECT id, name, total FROM TABLE(" + rowsCall("id INT, name VARCHAR, total DECIMAL(10,2)", 1)
++                + ") ORDER BY id");
++
++        assertEquals(3, rows.size());
++        assertEquals(List.of(1, "ann", new java.math.BigDecimal("10.50")), rows.get(0));
++        assertEquals(java.util.Arrays.asList(3, null, new java.math.BigDecimal("5.00")), rows.get(2));
++    }
++
++    @Test
++    void tableFunctionComposesWithFilterAggregateAndJoin() {
++        sql("CREATE TABLE tf_names (id INT PRIMARY KEY, city VARCHAR)");
++        sql("INSERT INTO tf_names VALUES (1, 'oslo'), (2, 'rome')");
++
++        String call = "TABLE(" + rowsCall("id INT, name VARCHAR, total DECIMAL(10,2)", 1) + ")";
++
++        assertEquals(List.of(List.of(2L, new java.math.BigDecimal("30.75"))),
++                sql("SELECT COUNT(*), SUM(total) FROM " + call + " WHERE id < 3"));
++
++        assertEquals(List.of(List.of("rome", "bob")),
++                sql("SELECT n.city, t.name FROM " + call + " t JOIN tf_names n ON n.id = t.id WHERE t.total > 15"));
++
++        // The second result set is addressed by its number.
++        assertEquals(List.of(List.of(7)), sql("SELECT k FROM TABLE(" + rowsCall("k INT", 2) + ")"));
++    }
++
++    @Test
++    void tableFunctionColocated() {
++        sql("CREATE TABLE tf_col (id INT PRIMARY KEY, v INT)");
++
++        List<List<Object>> rows = sql("SELECT k FROM TABLE(EXECUTE_JOB('" + RowsJob.class.getName()
++                + "', '', NULL, 'k INT', 2, 'TF_COL', 'id', 5))");
++
++        assertEquals(List.of(List.of(7)), rows);
++    }
++
++    @Test
++    void tableFunctionWrongColumnCountFails() {
++        assertThrows(Exception.class, () -> sql("SELECT * FROM TABLE(" + rowsCall("id INT", 1) + ")"));
++    }
++
++    @Test
++    void tableFunctionBadTypeFails() {
++        assertThrows(Exception.class, () -> sql("SELECT * FROM TABLE(" + rowsCall("id BLOB", 1) + ")"));
++    }
++
++    @Test
++    void tableFunctionJobMaySelfQueryWithoutDeadlock() {
++        sql("CREATE TABLE tf_self (id INT PRIMARY KEY, v INT)");
++        sql("INSERT INTO tf_self SELECT x, x FROM TABLE(SYSTEM_RANGE(1, 200))");
++
++        // The job runs SQL that needs the same execution threads as the query that started it; many in parallel to fill the pools.
++        java.util.List<java.util.concurrent.CompletableFuture<List<List<Object>>>> all = new java.util.ArrayList<>();
++
++        for (int i = 0; i < 32; i++) {
++            all.add(java.util.concurrent.CompletableFuture.supplyAsync(() -> sql("SELECT n FROM TABLE(EXECUTE_JOB('"
++                    + SelfQueryJob.class.getName() + "', '', NULL, 'n BIGINT', 1))")));
++        }
++
++        for (var f : all) {
++            assertEquals(List.of(List.of(200L)), f.orTimeout(60, java.util.concurrent.TimeUnit.SECONDS).join());
++        }
++    }
++
++    /** Job that queries the cluster over SQL and reports the count as a result set. */
++    public static class SelfQueryJob implements ComputeJob<String, String> {
++        @Override
++        public @Nullable java.util.concurrent.CompletableFuture<String> executeAsync(JobExecutionContext context, @Nullable String arg) {
++            long n;
++
++            try (var rs = context.ignite().sql().execute((org.apache.ignite.tx.Transaction) null, "SELECT COUNT(*) FROM tf_self")) {
++                n = rs.next().longValue(0);
++            }
++
++            return java.util.concurrent.CompletableFuture.completedFuture("{\"result_sets\":[{\"columns\":[\"n\"],\"rows\":[[" + n + "]]}]}");
++        }
++    }
++
++    /** Job that answers with two result sets in the format of the Sybase WASM job. */
++    public static class RowsJob implements ComputeJob<String, String> {
++        @Override
++        public @Nullable java.util.concurrent.CompletableFuture<String> executeAsync(JobExecutionContext context, @Nullable String arg) {
++            return java.util.concurrent.CompletableFuture.completedFuture(ROWS_JOB_JSON);
++        }
 +    }
 +
 +    /** Job that returns the name of the node it runs on. */
@@ -425,7 +520,7 @@ index c74262ddc1..e5c19d8015 100644
  {
      final Span s;
 diff --git a/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/SqlQueryProcessor.java b/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/SqlQueryProcessor.java
-index 1971e05e53..ccb309228a 100644
+index 1971e05e53..1a452d886c 100644
 --- a/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/SqlQueryProcessor.java
 +++ b/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/SqlQueryProcessor.java
 @@ -76,6 +76,7 @@ import org.apache.ignite.internal.sql.engine.exec.SqlRowHandler;
@@ -445,6 +540,15 @@ index 1971e05e53..ccb309228a 100644
      /** Clock. */
      private final ClockService clockService;
  
+@@ -452,7 +455,7 @@ public class SqlQueryProcessor implements QueryProcessor, SystemViewProvider {
+                 tableManager, schemaManager, sqlSchemaManager, replicaService, clockService, TABLE_CACHE_SIZE, CACHE_FACTORY
+         );
+ 
+-        var tableFunctionRegistry = new TableFunctionRegistryImpl();
++        var tableFunctionRegistry = new TableFunctionRegistryImpl(() -> executeHandler);
+ 
+         var dependencyResolver = new ExecutionDependencyResolverImpl(
+                 executableTableRegistry,
 @@ -523,6 +526,12 @@ public class SqlQueryProcessor implements QueryProcessor, SystemViewProvider {
                  () -> clusterCfg.allowFollowerReads().value()
          ));
@@ -741,6 +845,608 @@ index 0000000000..194295fd29
 +     */
 +    CompletableFuture<@Nullable String> execute(ExecuteCommand command);
 +}
+diff --git a/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/exec/execute/ExecuteJobColumns.java b/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/exec/execute/ExecuteJobColumns.java
+new file mode 100644
+index 0000000000..6b248e8db3
+--- /dev/null
++++ b/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/exec/execute/ExecuteJobColumns.java
+@@ -0,0 +1,202 @@
++/*
++ *  Copyright (C) GridGain Systems. All Rights Reserved.
++ *  _________        _____ __________________        _____
++ *  __  ____/___________(_)______  /__  ____/______ ____(_)_______
++ *  _  / __  __  ___/__  / _  __  / _  / __  _  __ `/__  / __  __ \
++ *  / /_/ /  _  /    _  /  / /_/ /  / /_/ /  / /_/ / _  /  _  / / /
++ *  \____/   /_/     /_/   \_,__/   \____/   \__,_/  /_/   /_/ /_/
++ */
++
++package org.apache.ignite.internal.sql.engine.exec.execute;
++
++import java.math.BigDecimal;
++import java.time.LocalDate;
++import java.time.LocalDateTime;
++import java.time.LocalTime;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Locale;
++import java.util.regex.Matcher;
++import java.util.regex.Pattern;
++import org.apache.calcite.rel.type.RelDataType;
++import org.apache.calcite.rel.type.RelDataTypeFactory;
++import org.apache.calcite.sql.type.SqlTypeName;
++import org.jetbrains.annotations.Nullable;
++
++/**
++ * Column list of the {@code EXECUTE_JOB} table function, written as a string such as
++ * {@code 'id INT, name VARCHAR, total DECIMAL(12,2)'}, and the conversion of JSON cell values to those types.
++ */
++public final class ExecuteJobColumns {
++    private static final Pattern COLUMN = Pattern.compile(
++            "\\s*([A-Za-z_][A-Za-z0-9_]*)\\s+([A-Za-z]+)\\s*(?:\\(\\s*(\\d+)\\s*(?:,\\s*(\\d+)\\s*)?\\))?\\s*");
++
++    /** One column. */
++    public static final class Column {
++        private final String name;
++
++        private final SqlTypeName type;
++
++        private final int precision;
++
++        private final int scale;
++
++        Column(String name, SqlTypeName type, int precision, int scale) {
++            this.name = name;
++            this.type = type;
++            this.precision = precision;
++            this.scale = scale;
++        }
++
++        /** Upper-cased column name. */
++        public String name() {
++            return name;
++        }
++
++        /** SQL type of the column. */
++        public SqlTypeName type() {
++            return type;
++        }
++    }
++
++    private ExecuteJobColumns() {
++    }
++
++    /** Parses a column list; at least one column is required. */
++    public static List<Column> parse(String spec) {
++        List<Column> columns = new ArrayList<>();
++
++        for (String part : spec.split(",(?![^(]*\\))")) {
++            Matcher m = COLUMN.matcher(part);
++
++            if (!m.matches()) {
++                throw new IllegalArgumentException("Bad column definition '" + part.trim() + "' in EXECUTE_JOB column list: "
++                        + "expected 'name TYPE', for example 'id INT, name VARCHAR, total DECIMAL(12,2)'");
++            }
++
++            String typeName = m.group(2).toUpperCase(Locale.ROOT);
++            SqlTypeName type = typeOf(typeName);
++            int precision = m.group(3) == null ? RelDataType.PRECISION_NOT_SPECIFIED : Integer.parseInt(m.group(3));
++            int scale = m.group(4) == null ? RelDataType.SCALE_NOT_SPECIFIED : Integer.parseInt(m.group(4));
++
++            if (type == SqlTypeName.DECIMAL && precision == RelDataType.PRECISION_NOT_SPECIFIED) {
++                precision = 32767;
++                scale = 0;
++            } else if (type == SqlTypeName.DECIMAL && scale == RelDataType.SCALE_NOT_SPECIFIED) {
++                scale = 0;
++            }
++
++            columns.add(new Column(m.group(1).toUpperCase(Locale.ROOT), type, precision, scale));
++        }
++
++        return columns;
++    }
++
++    private static SqlTypeName typeOf(String name) {
++        switch (name) {
++            case "TINYINT":
++                return SqlTypeName.TINYINT;
++            case "SMALLINT":
++                return SqlTypeName.SMALLINT;
++            case "INT":
++            case "INTEGER":
++                return SqlTypeName.INTEGER;
++            case "BIGINT":
++                return SqlTypeName.BIGINT;
++            case "REAL":
++                return SqlTypeName.REAL;
++            case "FLOAT":
++            case "DOUBLE":
++                return SqlTypeName.DOUBLE;
++            case "DECIMAL":
++            case "NUMERIC":
++                return SqlTypeName.DECIMAL;
++            case "BOOLEAN":
++                return SqlTypeName.BOOLEAN;
++            case "VARCHAR":
++            case "CHAR":
++            case "VARCHAR2":
++            case "STRING":
++                return SqlTypeName.VARCHAR;
++            case "DATE":
++                return SqlTypeName.DATE;
++            case "TIME":
++                return SqlTypeName.TIME;
++            case "TIMESTAMP":
++            case "DATETIME":
++                return SqlTypeName.TIMESTAMP;
++            default:
++                throw new IllegalArgumentException("Unsupported type '" + name + "' in EXECUTE_JOB column list; use TINYINT, SMALLINT, "
++                        + "INT, BIGINT, REAL, DOUBLE, DECIMAL(p,s), BOOLEAN, VARCHAR, DATE, TIME or TIMESTAMP");
++        }
++    }
++
++    /** Builds the row type of the given columns (all nullable). */
++    public static RelDataType rowType(RelDataTypeFactory typeFactory, List<Column> columns) {
++        RelDataTypeFactory.Builder builder = typeFactory.builder();
++
++        for (Column c : columns) {
++            RelDataType t;
++
++            if (c.type == SqlTypeName.DECIMAL) {
++                t = typeFactory.createSqlType(c.type, c.precision, c.scale);
++            } else if (c.type == SqlTypeName.VARCHAR || c.type == SqlTypeName.TIMESTAMP || c.type == SqlTypeName.TIME) {
++                t = c.precision == RelDataType.PRECISION_NOT_SPECIFIED
++                        ? typeFactory.createSqlType(c.type)
++                        : typeFactory.createSqlType(c.type, c.precision);
++            } else {
++                t = typeFactory.createSqlType(c.type);
++            }
++
++            builder.add(c.name, typeFactory.createTypeWithNullability(t, true));
++        }
++
++        return builder.build();
++    }
++
++    /** Converts a value read from the job's JSON to the Java class that the SQL engine expects for the column. */
++    public static @Nullable Object convert(Column c, @Nullable Object value) {
++        if (value == null) {
++            return null;
++        }
++
++        try {
++            switch (c.type) {
++                case TINYINT:
++                    return number(value).byteValue();
++                case SMALLINT:
++                    return number(value).shortValue();
++                case INTEGER:
++                    return number(value).intValue();
++                case BIGINT:
++                    return number(value).longValue();
++                case REAL:
++                    return number(value).floatValue();
++                case DOUBLE:
++                    return number(value).doubleValue();
++                case DECIMAL:
++                    return new BigDecimal(value.toString()).setScale(c.scale, java.math.RoundingMode.HALF_UP);
++                case BOOLEAN:
++                    if (value instanceof Boolean) {
++                        return value;
++                    }
++
++                    return value instanceof Number ? ((Number) value).intValue() != 0 : Boolean.valueOf(value.toString());
++                case DATE:
++                    return LocalDate.parse(value.toString().substring(0, 10));
++                case TIME:
++                    return LocalTime.parse(value.toString());
++                case TIMESTAMP:
++                    return LocalDateTime.parse(value.toString().replace(' ', 'T'));
++                default:
++                    return value.toString();
++            }
++        } catch (RuntimeException e) {
++            throw new IllegalArgumentException("Cannot convert value '" + value + "' to " + c.type + " for column " + c.name, e);
++        }
++    }
++
++    private static Number number(Object value) {
++        return value instanceof Number ? (Number) value : new BigDecimal(value.toString());
++    }
++}
+diff --git a/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/exec/exp/func/AsyncTableFunction.java b/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/exec/exp/func/AsyncTableFunction.java
+new file mode 100644
+index 0000000000..692ee275a9
+--- /dev/null
++++ b/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/exec/exp/func/AsyncTableFunction.java
+@@ -0,0 +1,26 @@
++/*
++ *  Copyright (C) GridGain Systems. All Rights Reserved.
++ *  _________        _____ __________________        _____
++ *  __  ____/___________(_)______  /__  ____/______ ____(_)_______
++ *  _  / __  __  ___/__  / _  __  / _  / __  _  __ `/__  / __  __ \
++ *  / /_/ /  _  /    _  /  / /_/ /  / /_/ /  / /_/ / _  /  _  / / /
++ *  \____/   /_/     /_/   \_,__/   \____/   \__,_/  /_/   /_/ /_/
++ */
++
++package org.apache.ignite.internal.sql.engine.exec.exp.func;
++
++import java.util.concurrent.CompletableFuture;
++import org.apache.ignite.internal.sql.engine.exec.ExecutionContext;
++
++/**
++ * A table function that has to wait for something (such as a compute job) before it can return its first row.
++ *
++ * <p>The scan opens it without blocking: the execution thread that runs a query fragment must not wait for a job, because the job may
++ * itself need that thread (for SQL that it runs against the same node).
++ *
++ * @param <RowT> Row type.
++ */
++public interface AsyncTableFunction<RowT> extends TableFunction<RowT> {
++    /** Starts the function and completes with the instance that returns its rows. */
++    CompletableFuture<TableFunctionInstance<RowT>> createInstanceAsync(ExecutionContext<RowT> ctx);
++}
+diff --git a/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/exec/exp/func/ExecuteJobTableFunction.java b/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/exec/exp/func/ExecuteJobTableFunction.java
+new file mode 100644
+index 0000000000..8243f96aba
+--- /dev/null
++++ b/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/exec/exp/func/ExecuteJobTableFunction.java
+@@ -0,0 +1,216 @@
++/*
++ *  Copyright (C) GridGain Systems. All Rights Reserved.
++ *  _________        _____ __________________        _____
++ *  __  ____/___________(_)______  /__  ____/______ ____(_)_______
++ *  _  / __  __  ___/__  / _  __  / _  / __  _  __ `/__  / __  __ \
++ *  / /_/ /  _  /    _  /  / /_/ /  / /_/ /  / /_/ / _  /  _  / / /
++ *  \____/   /_/     /_/   \_,__/   \____/   \__,_/  /_/   /_/ /_/
++ */
++
++package org.apache.ignite.internal.sql.engine.exec.exp.func;
++
++import com.fasterxml.jackson.databind.DeserializationFeature;
++import com.fasterxml.jackson.databind.JsonNode;
++import com.fasterxml.jackson.databind.ObjectMapper;
++import java.math.BigDecimal;
++import java.util.ArrayList;
++import java.util.Iterator;
++import java.util.List;
++import java.util.concurrent.CompletableFuture;
++import java.util.function.Supplier;
++import org.apache.calcite.rex.RexCall;
++import org.apache.calcite.rex.RexLiteral;
++import org.apache.calcite.rex.RexNode;
++import org.apache.ignite.internal.sql.engine.api.expressions.RowFactory;
++import org.apache.ignite.internal.sql.engine.exec.ExecutionContext;
++import org.apache.ignite.internal.sql.engine.exec.execute.ExecuteCommand;
++import org.apache.ignite.internal.sql.engine.exec.execute.ExecuteCommand.Colocation;
++import org.apache.ignite.internal.sql.engine.exec.execute.ExecuteHandler;
++import org.apache.ignite.internal.sql.engine.exec.execute.ExecuteJobColumns;
++import org.apache.ignite.internal.sql.engine.exec.execute.ExecuteJobColumns.Column;
++import org.apache.ignite.internal.sql.engine.sql.fun.IgniteSqlOperatorTable;
++import org.apache.ignite.internal.sql.engine.util.Commons;
++import org.apache.ignite.internal.sql.engine.util.TypeUtils;
++import org.apache.ignite.internal.type.StructNativeType;
++import org.apache.ignite.lang.IgniteException;
++import org.jetbrains.annotations.Nullable;
++
++/**
++ * Implementation of {@link IgniteSqlOperatorTable#EXECUTE_JOB}: submits a compute job, reads one result set from its JSON answer
++ * ({@code {"result_sets": [{"columns": [...], "rows": [[...], ...]}, ...]}}) and returns its rows with the declared column types.
++ */
++public final class ExecuteJobTableFunction<RowT> implements AsyncTableFunction<RowT> {
++    private static final ObjectMapper JSON = new ObjectMapper().enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
++
++    private final Supplier<@Nullable ExecuteHandler> handler;
++
++    private final ExecuteCommand command;
++
++    private final List<Column> columns;
++
++    private final StructNativeType rowSchema;
++
++    private final int resultSet;
++
++    /** Reads the operands, which must all be literals, of an {@code EXECUTE_JOB} call. */
++    public ExecuteJobTableFunction(Supplier<@Nullable ExecuteHandler> handler, RexCall call) {
++        this.handler = handler;
++
++        List<RexNode> ops = call.operands;
++
++        String jobClass = literal(ops, 0, String.class, true);
++        String units = literal(ops, 1, String.class, false);
++        String args = literal(ops, 2, String.class, false);
++        String columnSpec = literal(ops, 3, String.class, true);
++        Integer resultSetNo = literal(ops, 4, Integer.class, true);
++
++        if (resultSetNo < 1) {
++            throw new IllegalArgumentException("EXECUTE_JOB: result set number is 1-based");
++        }
++
++        this.resultSet = resultSetNo - 1;
++        this.columns = ExecuteJobColumns.parse(columnSpec);
++        this.rowSchema = TypeUtils.convertStructuredType(ExecuteJobColumns.rowType(Commons.typeFactory(), columns));
++
++        List<String> unitList = new ArrayList<>();
++
++        if (units != null) {
++            for (String u : units.split(",")) {
++                if (!u.isBlank()) {
++                    unitList.add(u.trim());
++                }
++            }
++        }
++
++        Colocation colocation = null;
++
++        if (ops.size() == 8) {
++            RexLiteral key = (RexLiteral) ops.get(7);
++            Object keyValue;
++
++            if (key.getValue() instanceof BigDecimal) {
++                BigDecimal n = (BigDecimal) key.getValue();
++
++                if (n.scale() > 0) {
++                    keyValue = n;
++                } else if (n.compareTo(BigDecimal.valueOf(Integer.MIN_VALUE)) >= 0 && n.compareTo(BigDecimal.valueOf(Integer.MAX_VALUE)) <= 0) {
++                    keyValue = n.intValueExact();
++                } else {
++                    keyValue = n.longValueExact();
++                }
++            } else {
++                keyValue = key.getValueAs(String.class);
++            }
++
++            colocation = new Colocation(literal(ops, 5, String.class, true), literal(ops, 6, String.class, true), keyValue);
++        } else if (ops.size() != 5) {
++            throw new IllegalArgumentException("EXECUTE_JOB: give either 5 arguments, or 8 to colocate "
++                    + "(job, units, args, columns, result_set, table, key_column, key_value)");
++        }
++
++        this.command = new ExecuteCommand(jobClass, unitList, args, colocation);
++    }
++
++    private static <T> @Nullable T literal(List<RexNode> ops, int idx, Class<T> type, boolean required) {
++        RexNode op = ops.get(idx);
++
++        if (!(op instanceof RexLiteral)) {
++            throw new IllegalArgumentException("EXECUTE_JOB: argument " + (idx + 1) + " must be a literal");
++        }
++
++        T value = ((RexLiteral) op).getValueAs(type);
++
++        if (value == null && required) {
++            throw new IllegalArgumentException("EXECUTE_JOB: argument " + (idx + 1) + " must not be NULL");
++        }
++
++        return value;
++    }
++
++    /** {@inheritDoc} */
++    @Override
++    public TableFunctionInstance<RowT> createInstance(ExecutionContext<RowT> ctx) {
++        return createInstanceAsync(ctx).join();
++    }
++
++    /** {@inheritDoc} */
++    @Override
++    public CompletableFuture<TableFunctionInstance<RowT>> createInstanceAsync(ExecutionContext<RowT> ctx) {
++        ExecuteHandler h = handler.get();
++
++        if (h == null) {
++            return CompletableFuture.failedFuture(new IgniteException(org.apache.ignite.lang.ErrorGroups.Common.INTERNAL_ERR,
++                    "EXECUTE_JOB is not available: no compute handler is registered"));
++        }
++
++        return h.execute(command).thenApply(json -> instanceOf(ctx, json));
++    }
++
++    private TableFunctionInstance<RowT> instanceOf(ExecutionContext<RowT> ctx, @Nullable String json) {
++        if (json == null || json.isEmpty()) {
++            return TableFunctionInstance.empty();
++        }
++
++        JsonNode sets;
++
++        try {
++            sets = JSON.readTree(json).get("result_sets");
++        } catch (Exception e) {
++            throw new IllegalArgumentException("EXECUTE_JOB: the job did not return JSON with result_sets", e);
++        }
++
++        if (sets == null || !sets.isArray()) {
++            throw new IllegalArgumentException("EXECUTE_JOB: the job answer has no \"result_sets\"");
++        }
++
++        if (resultSet >= sets.size()) {
++            throw new IllegalArgumentException("EXECUTE_JOB: result set " + (resultSet + 1) + " requested but the job returned "
++                    + sets.size());
++        }
++
++        JsonNode rows = sets.get(resultSet).get("rows");
++        RowFactory<RowT> factory = ctx.rowFactoryFactory().create(rowSchema);
++        Iterator<JsonNode> it = rows.iterator();
++
++        return new TableFunctionInstance<>() {
++            @Override
++            public boolean hasNext() {
++                return it.hasNext();
++            }
++
++            @Override
++            public RowT next() {
++                JsonNode row = it.next();
++
++                if (row.size() != columns.size()) {
++                    throw new IllegalArgumentException("EXECUTE_JOB: the result set has " + row.size() + " columns but "
++                            + columns.size() + " were declared");
++                }
++
++                Object[] cells = new Object[columns.size()];
++
++                for (int i = 0; i < cells.length; i++) {
++                    cells[i] = ExecuteJobColumns.convert(columns.get(i), cell(row.get(i)));
++                }
++
++                return factory.create(cells);
++            }
++
++            @Override
++            public void close() {
++            }
++        };
++    }
++
++    private static @Nullable Object cell(JsonNode n) {
++        if (n.isNull()) {
++            return null;
++        } else if (n.isBoolean()) {
++            return n.booleanValue();
++        } else if (n.isNumber()) {
++            return n.decimalValue();
++        } else {
++            return n.asText();
++        }
++    }
++}
+diff --git a/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/exec/exp/func/TableFunctionRegistryImpl.java b/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/exec/exp/func/TableFunctionRegistryImpl.java
+index 6ee867565e..9f0056d59d 100644
+--- a/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/exec/exp/func/TableFunctionRegistryImpl.java
++++ b/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/exec/exp/func/TableFunctionRegistryImpl.java
+@@ -9,13 +9,27 @@
+ 
+ package org.apache.ignite.internal.sql.engine.exec.exp.func;
+ 
++import java.util.function.Supplier;
+ import org.apache.calcite.rex.RexCall;
+ import org.apache.ignite.internal.sql.engine.exec.ExecutionContext;
++import org.apache.ignite.internal.sql.engine.exec.execute.ExecuteHandler;
+ import org.apache.ignite.internal.sql.engine.exec.exp.SqlScalar;
+ import org.apache.ignite.internal.sql.engine.sql.fun.IgniteSqlOperatorTable;
++import org.jetbrains.annotations.Nullable;
+ 
+ /** Implementation of {@link TableFunctionRegistry}. */
+ public class TableFunctionRegistryImpl implements TableFunctionRegistry {
++    private final Supplier<@Nullable ExecuteHandler> executeHandler;
++
++    /** Creates a registry without a compute handler; {@code EXECUTE_JOB} then fails when run. */
++    public TableFunctionRegistryImpl() {
++        this(() -> null);
++    }
++
++    /** Constructor. */
++    public TableFunctionRegistryImpl(Supplier<@Nullable ExecuteHandler> executeHandler) {
++        this.executeHandler = executeHandler;
++    }
+ 
+     /** {@inheritDoc} */
+     @Override
+@@ -32,6 +46,8 @@ public class TableFunctionRegistryImpl implements TableFunctionRegistry {
+             }
+ 
+             return new SystemRangeTableFunction<>(start, end, increment);
++        } else if (rexCall.getOperator() == IgniteSqlOperatorTable.EXECUTE_JOB) {
++            return new ExecuteJobTableFunction<>(executeHandler, rexCall);
+         } else {
+             throw new IllegalArgumentException("Unsupported table function: " + rexCall.getOperator());
+         }
+diff --git a/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/exec/rel/ScanNode.java b/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/exec/rel/ScanNode.java
+index dd1ab498a6..09159fb10e 100644
+--- a/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/exec/rel/ScanNode.java
++++ b/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/exec/rel/ScanNode.java
+@@ -10,14 +10,18 @@
+ package org.apache.ignite.internal.sql.engine.exec.rel;
+ 
+ import java.util.List;
++import java.util.concurrent.CompletableFuture;
++import java.util.concurrent.CompletionException;
+ import org.apache.ignite.internal.lang.IgniteStringBuilder;
+ import org.apache.ignite.internal.sql.engine.QueryCancelledException;
+ import org.apache.ignite.internal.sql.engine.exec.ExecutionContext;
++import org.apache.ignite.internal.sql.engine.exec.exp.func.AsyncTableFunction;
+ import org.apache.ignite.internal.sql.engine.exec.exp.func.IterableTableFunction;
+ import org.apache.ignite.internal.sql.engine.exec.exp.func.TableFunction;
+ import org.apache.ignite.internal.sql.engine.exec.exp.func.TableFunctionInstance;
+ import org.apache.ignite.internal.sql.engine.util.Commons;
+ import org.apache.ignite.sql.SqlException;
++import org.jetbrains.annotations.Nullable;
+ import org.jetbrains.annotations.TestOnly;
+ 
+ /**
+@@ -28,6 +32,9 @@ public class ScanNode<RowT> extends AbstractNode<RowT> implements SingleNode<Row
+ 
+     private TableFunctionInstance<RowT> inst;
+ 
++    /** Instance of an {@link AsyncTableFunction} that is being opened, or {@code null}. */
++    private @Nullable CompletableFuture<TableFunctionInstance<RowT>> opening;
++
+     private int requested;
+ 
+     private boolean inLoop;
+@@ -76,6 +83,7 @@ public class ScanNode<RowT> extends AbstractNode<RowT> implements SingleNode<Row
+ 
+         Commons.closeQuiet(inst);
+         inst = null;
++        opening = null;
+         Commons.closeQuiet(func);
+     }
+ 
+@@ -84,6 +92,7 @@ public class ScanNode<RowT> extends AbstractNode<RowT> implements SingleNode<Row
+     protected void rewindInternal() {
+         Commons.closeQuiet(inst);
+         inst = null;
++        opening = null;
+         requested = 0;
+     }
+ 
+@@ -118,6 +127,15 @@ public class ScanNode<RowT> extends AbstractNode<RowT> implements SingleNode<Row
+         inLoop = true;
+         try {
+             if (inst == null) {
++                if (func instanceof AsyncTableFunction) {
++                    if (opening == null) {
++                        openAsync((AsyncTableFunction<RowT>) func);
++                    }
++
++                    // The thread is free while the function starts; the callback resumes this node.
++                    return;
++                }
++
+                 inst = func.createInstance(context());
+             }
+ 
+@@ -152,6 +170,33 @@ public class ScanNode<RowT> extends AbstractNode<RowT> implements SingleNode<Row
+         }
+     }
+ 
++    private void openAsync(AsyncTableFunction<RowT> asyncFunc) {
++        CompletableFuture<TableFunctionInstance<RowT>> future = asyncFunc.createInstanceAsync(context());
++
++        opening = future;
++
++        future.whenComplete((created, err) -> context().executeSafe(() -> {
++            if (opening != future) {
++                // Rewound or closed while opening.
++                Commons.closeQuiet(created);
++
++                return;
++            }
++
++            opening = null;
++
++            if (err != null) {
++                onError(err instanceof CompletionException && err.getCause() != null ? err.getCause() : err);
++
++                return;
++            }
++
++            inst = created;
++
++            run();
++        }));
++    }
++
+     @Override
+     protected void dumpDebugInfo0(IgniteStringBuilder buf) {
+         buf.app("class=").app(getClass().getSimpleName())
 diff --git a/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/prepare/ExecutePlan.java b/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/prepare/ExecutePlan.java
 new file mode 100644
 index 0000000000..05bd779553
@@ -1053,6 +1759,94 @@ index 0000000000..4bad975b3e
 +
 +            args.unparse(writer, leftPrec, rightPrec);
 +        }
++    }
++}
+diff --git a/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/sql/fun/IgniteSqlOperatorTable.java b/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/sql/fun/IgniteSqlOperatorTable.java
+index 5df3652b33..665ee7a597 100644
+--- a/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/sql/fun/IgniteSqlOperatorTable.java
++++ b/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/sql/fun/IgniteSqlOperatorTable.java
+@@ -89,6 +89,8 @@ public class IgniteSqlOperatorTable extends ReflectiveSqlOperatorTable {
+ 
+     public static final SqlFunction SYSTEM_RANGE = new SqlSystemRangeFunction();
+ 
++    public static final SqlFunction EXECUTE_JOB = new SqlExecuteJobFunction();
++
+     public static final SqlFunction TYPEOF =
+             new SqlFunction(
+                     "TYPEOF",
+@@ -827,6 +829,7 @@ public class IgniteSqlOperatorTable extends ReflectiveSqlOperatorTable {
+         // Ignite specific operators
+         definedOperatorsBuilder.add(LENGTH);
+         definedOperatorsBuilder.add(SYSTEM_RANGE);
++        definedOperatorsBuilder.add(EXECUTE_JOB);
+         definedOperatorsBuilder.add(TYPEOF);
+         definedOperatorsBuilder.add(LEAST2);
+         definedOperatorsBuilder.add(GREATEST2);
+diff --git a/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/sql/fun/SqlExecuteJobFunction.java b/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/sql/fun/SqlExecuteJobFunction.java
+new file mode 100644
+index 0000000000..5e851a9e9b
+--- /dev/null
++++ b/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/sql/fun/SqlExecuteJobFunction.java
+@@ -0,0 +1,61 @@
++/*
++ *  Copyright (C) GridGain Systems. All Rights Reserved.
++ *  _________        _____ __________________        _____
++ *  __  ____/___________(_)______  /__  ____/______ ____(_)_______
++ *  _  / __  __  ___/__  / _  __  / _  / __  _  __ `/__  / __  __ \
++ *  / /_/ /  _  /    _  /  / /_/ /  / /_/ /  / /_/ / _  /  _  / / /
++ *  \____/   /_/     /_/   \_,__/   \____/   \__,_/  /_/   /_/ /_/
++ */
++
++package org.apache.ignite.internal.sql.engine.sql.fun;
++
++import org.apache.calcite.sql.SqlFunction;
++import org.apache.calcite.sql.SqlFunctionCategory;
++import org.apache.calcite.sql.SqlKind;
++import org.apache.calcite.sql.SqlOperatorBinding;
++import org.apache.calcite.sql.SqlTableFunction;
++import org.apache.calcite.sql.type.OperandTypes;
++import org.apache.calcite.sql.type.ReturnTypes;
++import org.apache.calcite.sql.type.SqlOperandCountRanges;
++import org.apache.calcite.sql.type.SqlReturnTypeInference;
++import org.apache.ignite.internal.sql.engine.exec.execute.ExecuteJobColumns;
++
++/**
++ * The {@code EXECUTE_JOB} table function: runs a compute job and returns one result set of the job's JSON answer as rows.
++ *
++ * <pre>
++ * EXECUTE_JOB(job_class, units, args, columns, result_set [, colocate_table, key_column, key_value])
++ * </pre>
++ *
++ * <p>All operands must be literals. {@code columns} is a list such as {@code 'id INT, name VARCHAR'} that gives the row type;
++ * {@code result_set} is 1-based.
++ */
++public class SqlExecuteJobFunction extends SqlFunction implements SqlTableFunction {
++    SqlExecuteJobFunction() {
++        super(
++                "EXECUTE_JOB",
++                SqlKind.OTHER_FUNCTION,
++                ReturnTypes.CURSOR,
++                null,
++                OperandTypes.variadic(SqlOperandCountRanges.between(5, 8)),
++                SqlFunctionCategory.USER_DEFINED_TABLE_FUNCTION);
++    }
++
++    @Override
++    public boolean isDeterministic() {
++        return false;
++    }
++
++    @Override
++    public SqlReturnTypeInference getRowTypeInference() {
++        return (SqlOperatorBinding cb) -> {
++            String columns = cb.getOperandLiteralValue(3, String.class);
++
++            if (columns == null) {
++                throw new IllegalArgumentException("EXECUTE_JOB: the column list (fourth argument) must be a string literal");
++            }
++
++            return ExecuteJobColumns.rowType(cb.getTypeFactory(), ExecuteJobColumns.parse(columns));
++        };
 +    }
 +}
 diff --git a/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/util/Commons.java b/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/util/Commons.java

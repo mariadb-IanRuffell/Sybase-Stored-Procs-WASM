@@ -40,6 +40,7 @@ implementation/
   corpus/                                                 37 pinned upstream ASE fixtures, coverage report, evidence
   GG-9-WASM-Sybase/                                       Java host (compute job), prepare.py, build and run scripts,
                                                           EXECUTE patch, JDBC/ODBC demos, generated WASM artifacts
+gridgain-9-patch/                                         the changed GridGain 9 source files (EXECUTE, COLOCATE, EXECUTE_JOB)
 cluster/                                                  local 3-node GridGain 9 cluster (Docker), smoke test
 sql/reference/                                            reference schema and the six Customer 360 procedures
 ```
@@ -74,6 +75,21 @@ EXECUTE 'example.sybase.SybaseWasmJob' UNITS 'sybase-wasm-example:latest'
     COLOCATE 'CUSTOMER' KEY customer_id = 1
     ARGS '{"procedure":"sp_customer_360","parameters":{"customer_id":1}}'
 ```
+
+To run more SQL on the result, use the `EXECUTE_JOB` table function. It takes the job, its units, its arguments, the column list
+that gives the row type, and the number of the result set (1-based); add a table, key column and key value to colocate:
+
+```sql
+SELECT c.category, c.spend, COUNT(p.product_id) AS products
+  FROM TABLE(EXECUTE_JOB('example.sybase.SybaseWasmJob', 'sybase-wasm-example:latest',
+             '{"procedure":"sp_customer_360","parameters":{"customer_id":1}}',
+             'category VARCHAR, spend DECIMAL(14,2), qty INT', 4)) c
+  LEFT JOIN product p ON p.category = c.category
+ GROUP BY c.category, c.spend ORDER BY c.spend DESC
+```
+
+The arguments must be literals. A query that reads the function twice (for example the inner side of a join) runs the job twice, so
+for a procedure with side effects read it once. `cluster/ExecuteTable.java` runs three such queries over JDBC.
 
 The ASE parity harness (`implementation/GG-9-WASM-Sybase/parity/`) needs only an ASE server and a GridGain cluster; see the host README.
 
