@@ -1,0 +1,2715 @@
+{
+  "summary": {
+    "upstream_files": 64,
+    "extracted": 37,
+    "parsed": 37,
+    "compiled": 34,
+    "compiled_original": 30,
+    "metadata_adapted": 3,
+    "mocked": 1,
+    "executed_on_ase": 0,
+    "executed_on_gridgain": 33,
+    "wrapper_rejections_verified": 3
+  },
+  "procedures": [
+    {
+      "file": "procedures/DataAction_AseDataAdapterTests_47_765a983d.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/AseDataAdapterTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/AseDataAdapterTests.cs",
+      "line": 47,
+      "license": "Apache-2.0",
+      "sql_sha256": "765a983de3502b7b0fb57a408dfb4fa82f217480714d5487f8fdc1acd8a58afa",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "batch",
+        "block",
+        "char_kind",
+        "char_type",
+        "column_alias",
+        "datatype",
+        "default_argument",
+        "double_precision",
+        "integer",
+        "null",
+        "object_name",
+        "output_mode",
+        "parameter_decl",
+        "parameters",
+        "procedure",
+        "query",
+        "return_status",
+        "script",
+        "select_core",
+        "select_item",
+        "select_list",
+        "statements",
+        "string",
+        "time_type",
+        "type_args",
+        "unsigned_type"
+      ],
+      "procedures": [
+        "AseDataAdapterTests_Proc1"
+      ],
+      "artifact_digest": "28007a374264b1ea719a1988643870c1325e76607871e711662d8ee7ed143f89",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "all parameter families",
+          "row_counts": [
+            1
+          ],
+          "events": [
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 0
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_AseDataReaderQuerySequenceTests_35_f47d6791.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/AseDataReaderQuerySequenceTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/AseDataReaderQuerySequenceTests.cs",
+      "line": 35,
+      "license": "Apache-2.0",
+      "sql_sha256": "f47d6791fe7494c1039522a21faba1960ef727c4de23127bd6566e565cf0d701",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "batch",
+        "from_clause",
+        "integer",
+        "joined_table",
+        "object_name",
+        "procedure",
+        "query",
+        "replace_option",
+        "script",
+        "select_core",
+        "select_list",
+        "star",
+        "statements",
+        "table_reference",
+        "top_clause"
+      ],
+      "procedures": [
+        "Test_Select"
+      ],
+      "artifact_digest": "30b66bc94cced9c6784f6c079f12207929096d5acae8f2e311316ed40abaa7f5",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "statement sequence",
+          "row_counts": [
+            1
+          ],
+          "events": [
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 0
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_AseDataReaderQuerySequenceTests_36_96787bf8.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/AseDataReaderQuerySequenceTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/AseDataReaderQuerySequenceTests.cs",
+      "line": 36,
+      "license": "Apache-2.0",
+      "sql_sha256": "96787bf83df5b1cb211c5d75c2dcfd987b353769c3185666267e7003f2a91b01",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "batch",
+        "column_list",
+        "insert",
+        "integer",
+        "name_list",
+        "object_name",
+        "procedure",
+        "replace_option",
+        "script",
+        "statements",
+        "value_row",
+        "values"
+      ],
+      "procedures": [
+        "Test_Insert"
+      ],
+      "artifact_digest": "1ceca4f968a40cedfbc1e7c3f63220a20d9a0978696e5c5ecd7185519827f64c",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "statement sequence",
+          "row_counts": [],
+          "events": [],
+          "message_count": 0
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_AseDataReaderQuerySequenceTests_37_76bd3444.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/AseDataReaderQuerySequenceTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/AseDataReaderQuerySequenceTests.cs",
+      "line": 37,
+      "license": "Apache-2.0",
+      "sql_sha256": "76bd3444a7fca3cf0733862180cc4ddd13c8ff9dfe6d2a2d3f827eee18b1758e",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "batch",
+        "column",
+        "comparison",
+        "comparison_op",
+        "delete",
+        "integer",
+        "object_name",
+        "procedure",
+        "replace_option",
+        "script",
+        "statements",
+        "where_clause"
+      ],
+      "procedures": [
+        "Test_Delete"
+      ],
+      "artifact_digest": "382cb7747fa76b39b46f9d8c04b00e73b5c1b385e3aebff3531006a6ed6a35ef",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "statement sequence",
+          "row_counts": [],
+          "events": [],
+          "message_count": 0
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_AseDataReaderQuerySequenceTests_38_46ae40c9.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/AseDataReaderQuerySequenceTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/AseDataReaderQuerySequenceTests.cs",
+      "line": 38,
+      "license": "Apache-2.0",
+      "sql_sha256": "46ae40c9c3a6c348a75fe56c87c119cb591aba369d01851308033e6eb2021eed",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "assignment",
+        "assignments",
+        "batch",
+        "integer",
+        "object_name",
+        "procedure",
+        "replace_option",
+        "script",
+        "statements",
+        "update"
+      ],
+      "procedures": [
+        "Test_Update"
+      ],
+      "artifact_digest": "fb155a8b877c4acd03fc3893f4f7602578efbfbd5a7ef9e5b47af797f4675d00",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "statement sequence",
+          "row_counts": [],
+          "events": [],
+          "message_count": 0
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_AseDataReaderQuerySequenceTests_39_34b78f0a.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/AseDataReaderQuerySequenceTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/AseDataReaderQuerySequenceTests.cs",
+      "line": 39,
+      "license": "Apache-2.0",
+      "sql_sha256": "34b78f0a91f5756e36562aa7fd746642d5a75be652c0713be2bd0f27caf39ee2",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "batch",
+        "column_list",
+        "from_clause",
+        "insert",
+        "integer",
+        "joined_table",
+        "name_list",
+        "object_name",
+        "procedure",
+        "query",
+        "replace_option",
+        "script",
+        "select_core",
+        "select_list",
+        "star",
+        "statements",
+        "table_reference",
+        "top_clause",
+        "value_row",
+        "values"
+      ],
+      "procedures": [
+        "Test_Select_Insert"
+      ],
+      "artifact_digest": "f13599d8063fd568b1c3bf7a1e8adf4fce9d09898f0a6729b8c001ae75c0652e",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "statement sequence",
+          "row_counts": [
+            1
+          ],
+          "events": [
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 0
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_AseDataReaderQuerySequenceTests_40_b1cbe9dc.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/AseDataReaderQuerySequenceTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/AseDataReaderQuerySequenceTests.cs",
+      "line": 40,
+      "license": "Apache-2.0",
+      "sql_sha256": "b1cbe9dca69a239bb2f47e3e9814fa54f58020138e044edfb9eae1dbf0b6190b",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "batch",
+        "column_list",
+        "from_clause",
+        "insert",
+        "integer",
+        "joined_table",
+        "name_list",
+        "object_name",
+        "procedure",
+        "query",
+        "replace_option",
+        "script",
+        "select_core",
+        "select_list",
+        "star",
+        "statements",
+        "table_reference",
+        "top_clause",
+        "value_row",
+        "values"
+      ],
+      "procedures": [
+        "Test_Insert_Select"
+      ],
+      "artifact_digest": "2432dd7996368add020c9a12c63dcd875831cdd19343070a744c0b42f7f03438",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "statement sequence",
+          "row_counts": [
+            1
+          ],
+          "events": [
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 0
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_AseDataReaderQuerySequenceTests_41_12515b99.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/AseDataReaderQuerySequenceTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/AseDataReaderQuerySequenceTests.cs",
+      "line": 41,
+      "license": "Apache-2.0",
+      "sql_sha256": "12515b995500b3be9b5bc31c238c000f48ad87bf7c462f1e02372f5d296374a4",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "batch",
+        "column",
+        "column_list",
+        "comparison",
+        "comparison_op",
+        "delete",
+        "insert",
+        "integer",
+        "name_list",
+        "object_name",
+        "procedure",
+        "replace_option",
+        "script",
+        "statements",
+        "value_row",
+        "values",
+        "where_clause"
+      ],
+      "procedures": [
+        "Test_Insert_Delete"
+      ],
+      "artifact_digest": "2e0ca32823e45a4c2d70f12041d6d9d5f1c9222b7c722f7e9640273c3ad64b69",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "statement sequence",
+          "row_counts": [],
+          "events": [],
+          "message_count": 0
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_EchoProcedureTests_18_20d8203b.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/EchoProcedureTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/EchoProcedureTests.cs",
+      "line": 18,
+      "license": "Apache-2.0",
+      "sql_sha256": "20d8203b1d02ef138f94c1beaf182165d822de5c57e71c3b65fa20a714c6db88",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "add",
+        "batch",
+        "block",
+        "column_alias",
+        "datatype",
+        "integer",
+        "local_var",
+        "object_name",
+        "output_mode",
+        "parameter_decl",
+        "parameters",
+        "procedure",
+        "query",
+        "return_status",
+        "script",
+        "select_core",
+        "select_item",
+        "select_list",
+        "set_variable",
+        "statements"
+      ],
+      "procedures": [
+        "sp_test_echo"
+      ],
+      "artifact_digest": "f76279af8ffca2ee976179f2aab1d0ab2bd7db9b09462b342ca287653e52334e",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": -17,
+          "case": "signed status and two result sets",
+          "row_counts": [
+            1,
+            1
+          ],
+          "events": [
+            {
+              "kind": "result_set",
+              "index": 1
+            },
+            {
+              "kind": "result_set",
+              "index": 2
+            }
+          ],
+          "message_count": 0
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_EchoProcedureTests_33_7b9d7a0e.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/EchoProcedureTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/EchoProcedureTests.cs",
+      "line": 33,
+      "license": "Apache-2.0",
+      "sql_sha256": "7b9d7a0eeaf828c189ac82dad22ebeef5f9ff229d47ea401548b2cd245775cfc",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "batch",
+        "block",
+        "char_kind",
+        "char_type",
+        "datatype",
+        "local_var",
+        "object_name",
+        "output_mode",
+        "parameter_decl",
+        "parameters",
+        "procedure",
+        "script",
+        "set_variable",
+        "statements",
+        "type_args"
+      ],
+      "procedures": [
+        "sp_test_echo_char"
+      ],
+      "artifact_digest": "2fb35b2f9f5a7ce8d9edbbae71112ba53eab62954e4664e9956b6d7d944d6c23",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "CHAR output",
+          "row_counts": [],
+          "events": [],
+          "message_count": 0
+        },
+        {
+          "status": 0,
+          "case": "empty CHAR",
+          "row_counts": [],
+          "events": [],
+          "message_count": 0
+        },
+        {
+          "status": 0,
+          "case": "NULL output",
+          "row_counts": [],
+          "events": [],
+          "message_count": 0
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_EchoProcedureTests_44_a309335c.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/EchoProcedureTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/EchoProcedureTests.cs",
+      "line": 44,
+      "license": "Apache-2.0",
+      "sql_sha256": "a309335c36449169609d678d92f34d136b7fa0e23385872590a74f996ee9e6d8",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "batch",
+        "block",
+        "char_kind",
+        "char_type",
+        "datatype",
+        "local_var",
+        "object_name",
+        "output_mode",
+        "parameter_decl",
+        "parameters",
+        "procedure",
+        "script",
+        "set_variable",
+        "statements",
+        "type_args"
+      ],
+      "procedures": [
+        "sp_test_echo_string"
+      ],
+      "artifact_digest": "614bc625a9290511a61b8115032e1cade445d35f0f67891eaee7b65bc82935bf",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "fixed CHAR padding",
+          "row_counts": [],
+          "events": [],
+          "message_count": 0
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_EchoProcedureTests_55_e0a40847.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/EchoProcedureTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/EchoProcedureTests.cs",
+      "line": 55,
+      "license": "Apache-2.0",
+      "sql_sha256": "e0a408477acda23d0404d4207024bb4070d930face5f9ba78a2a62e0fe5c1a48",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "batch",
+        "block",
+        "datatype",
+        "local_var",
+        "object_name",
+        "output_mode",
+        "parameter_decl",
+        "parameters",
+        "procedure",
+        "script",
+        "set_variable",
+        "statements",
+        "type_args"
+      ],
+      "procedures": [
+        "sp_test_echo_binary"
+      ],
+      "artifact_digest": "fb22344fa42f8558d643d985652877b1b0d7342c9330e4455be58c3ea5a66258",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "fixed binary padding",
+          "row_counts": [],
+          "events": [],
+          "message_count": 0
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_LargeResultSetTests_19_f325282f.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/LargeResultSetTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/LargeResultSetTests.cs",
+      "line": 19,
+      "license": "Apache-2.0",
+      "sql_sha256": "f325282fd07cd0434221a7eefd9382a288ce5867c7ccf9704cdf386dc476a985",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "add",
+        "alias",
+        "batch",
+        "block",
+        "char_kind",
+        "char_type",
+        "column",
+        "column_def",
+        "column_list",
+        "comparison",
+        "comparison_op",
+        "create_table",
+        "datatype",
+        "declare_variables",
+        "drop_object",
+        "expr_list",
+        "from_clause",
+        "function_call",
+        "if_statement",
+        "insert",
+        "integer",
+        "joined_table",
+        "local_var",
+        "name_list",
+        "object_kind",
+        "object_name",
+        "parameter_decl",
+        "parameters",
+        "procedure",
+        "query",
+        "script",
+        "select_core",
+        "select_item",
+        "select_list",
+        "set_variable",
+        "statements",
+        "string",
+        "table_reference",
+        "top_clause",
+        "type_args",
+        "value_row",
+        "values",
+        "variable_decl",
+        "while_statement"
+      ],
+      "procedures": [
+        "large-results"
+      ],
+      "artifact_digest": "7737631020f592426f522613abc78637121557df0e600f4bdf0cdeba846223f2",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "temporary table and 1000 rows",
+          "row_counts": [
+            1000
+          ],
+          "events": [
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 0
+        },
+        {
+          "status": 0,
+          "case": "cross join and 10000 rows",
+          "row_counts": [
+            10000
+          ],
+          "events": [
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 0
+        },
+        {
+          "case": "bounded large results",
+          "expected_failure": "Buffered row limit exceeded"
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_MessageOrderTests_14_b2687039.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/MessageOrderTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/MessageOrderTests.cs",
+      "line": 14,
+      "license": "Apache-2.0",
+      "sql_sha256": "b26870399d7130464b2305e747f46a811573d6ddfc3d5a1b50bad2e53b514082",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "batch",
+        "block",
+        "char_kind",
+        "char_type",
+        "comparison",
+        "comparison_op",
+        "datatype",
+        "default_argument",
+        "expr_list",
+        "if_statement",
+        "integer",
+        "local_var",
+        "object_name",
+        "output_mode",
+        "parameter_decl",
+        "parameters",
+        "print_statement",
+        "procedure",
+        "query",
+        "script",
+        "select_core",
+        "select_item",
+        "select_list",
+        "statements",
+        "string",
+        "type_args",
+        "variable_assignment",
+        "where_clause"
+      ],
+      "procedures": [
+        "sp_test_message_order"
+      ],
+      "artifact_digest": "8b382d12f204f826e60c392ade579c28fc88bd8dbc7de8aada46b9baa857ce43",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "interleaved PRINT/results",
+          "row_counts": [
+            1,
+            0,
+            1
+          ],
+          "events": [
+            {
+              "kind": "message",
+              "index": 1
+            },
+            {
+              "kind": "message",
+              "index": 2
+            },
+            {
+              "kind": "result_set",
+              "index": 1
+            },
+            {
+              "kind": "message",
+              "index": 3
+            },
+            {
+              "kind": "result_set",
+              "index": 2
+            },
+            {
+              "kind": "message",
+              "index": 4
+            },
+            {
+              "kind": "result_set",
+              "index": 3
+            },
+            {
+              "kind": "message",
+              "index": 5
+            }
+          ],
+          "message_count": 5
+        },
+        {
+          "status": 0,
+          "case": "skipped result sets",
+          "row_counts": [],
+          "events": [
+            {
+              "kind": "message",
+              "index": 1
+            },
+            {
+              "kind": "message",
+              "index": 2
+            },
+            {
+              "kind": "message",
+              "index": 3
+            },
+            {
+              "kind": "message",
+              "index": 4
+            },
+            {
+              "kind": "message",
+              "index": 5
+            }
+          ],
+          "message_count": 5
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_MultiTypeEchoProcedureTests_13_c428715a.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/MultiTypeEchoProcedureTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/MultiTypeEchoProcedureTests.cs",
+      "line": 13,
+      "license": "Apache-2.0",
+      "sql_sha256": "c428715ad631113e9ae5891547456bfd6a560b56e96d3672dee73b175473aafc",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "batch",
+        "block",
+        "char_kind",
+        "char_type",
+        "datatype",
+        "default_argument",
+        "local_var",
+        "null",
+        "object_name",
+        "output_mode",
+        "parameter_decl",
+        "parameters",
+        "procedure",
+        "script",
+        "set_variable",
+        "statements",
+        "string",
+        "type_args"
+      ],
+      "procedures": [
+        "sp_multitype_output"
+      ],
+      "artifact_digest": "6aaadbcb96e00144269f69b3e411babf02c771f747eac9c205717502319d554d",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "character and binary outputs",
+          "row_counts": [],
+          "events": [],
+          "message_count": 0
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_NamedParamsTests_36_34544be2.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/NamedParamsTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/NamedParamsTests.cs",
+      "line": 36,
+      "license": "Apache-2.0",
+      "sql_sha256": "34544be2a50ffbff91eb60e488f398524f5de0f411e1b2eb090654bc7b276569",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "add",
+        "batch",
+        "block",
+        "column_alias",
+        "datatype",
+        "local_var",
+        "object_name",
+        "parameter_decl",
+        "parameters",
+        "procedure",
+        "query",
+        "script",
+        "select_core",
+        "select_item",
+        "select_list",
+        "statements",
+        "string",
+        "type_args"
+      ],
+      "procedures": [
+        "EchoParameter"
+      ],
+      "artifact_digest": "9c2299b75c76aa0d4c79362b7d516d27fae1ef4cce75103607c62f5ac66cd53d",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "named inputs and string plus",
+          "row_counts": [
+            1
+          ],
+          "events": [
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 0
+        },
+        {
+          "status": 0,
+          "case": "NULL concatenation",
+          "row_counts": [
+            1
+          ],
+          "events": [
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 0
+        },
+        {
+          "status": 0,
+          "case": "SQL injection stays data",
+          "row_counts": [
+            1
+          ],
+          "events": [
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 0
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_NamedParamsTests_83_34544be2.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/NamedParamsTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/NamedParamsTests.cs",
+      "line": 83,
+      "license": "Apache-2.0",
+      "sql_sha256": "34544be2a50ffbff91eb60e488f398524f5de0f411e1b2eb090654bc7b276569",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "add",
+        "batch",
+        "block",
+        "column_alias",
+        "datatype",
+        "local_var",
+        "object_name",
+        "parameter_decl",
+        "parameters",
+        "procedure",
+        "query",
+        "script",
+        "select_core",
+        "select_item",
+        "select_list",
+        "statements",
+        "string",
+        "type_args"
+      ],
+      "procedures": [
+        "EchoParameter"
+      ],
+      "artifact_digest": "9c2299b75c76aa0d4c79362b7d516d27fae1ef4cce75103607c62f5ac66cd53d",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "named inputs and string plus",
+          "row_counts": [
+            1
+          ],
+          "events": [
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 0
+        },
+        {
+          "status": 0,
+          "case": "NULL concatenation",
+          "row_counts": [
+            1
+          ],
+          "events": [
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 0
+        },
+        {
+          "status": 0,
+          "case": "SQL injection stays data",
+          "row_counts": [
+            1
+          ],
+          "events": [
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 0
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_OutboundParamProcedureTests_12_1833f326.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/OutboundParamProcedureTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/OutboundParamProcedureTests.cs",
+      "line": 12,
+      "license": "Apache-2.0",
+      "sql_sha256": "1833f326e86f72f71bdddac10c5425b7d787040154b4a35cec50f98424967d44",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "batch",
+        "datatype",
+        "decimal",
+        "default_argument",
+        "integer",
+        "local_var",
+        "object_name",
+        "output_mode",
+        "parameter_decl",
+        "parameters",
+        "procedure",
+        "script",
+        "set_variable",
+        "statements",
+        "type_args"
+      ],
+      "procedures": [
+        "sp_test_173"
+      ],
+      "artifact_digest": "824d7e45b672f7f91af5bfcce183ae011eac13eba497321e8e82c460771d3c34",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "exact SET decimal output",
+          "row_counts": [],
+          "events": [],
+          "message_count": 0
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_RaiserrorProcedureTests_11_e321a018.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/RaiserrorProcedureTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/RaiserrorProcedureTests.cs",
+      "line": 11,
+      "license": "Apache-2.0",
+      "sql_sha256": "e321a018bdf17ca41d228062b85bedbbef5f407caf539ec587deef9a78eb7396",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "batch",
+        "block",
+        "integer",
+        "null",
+        "object_name",
+        "procedure",
+        "raise_error",
+        "return_status",
+        "script",
+        "statements",
+        "string"
+      ],
+      "procedures": [
+        "sp_test_raiseerror"
+      ],
+      "artifact_digest": "77d7896b70ba2fce70cb80d384e89e6f0903d0862651ade8d3a2e7ee6b5dd703",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "RAISERROR and NULL return contract",
+          "row_counts": [],
+          "events": [
+            {
+              "kind": "message",
+              "index": 1
+            },
+            {
+              "kind": "message",
+              "index": 2
+            }
+          ],
+          "message_count": 2
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_SimpleProcedureTests_11_9db94362.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/SimpleProcedureTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/SimpleProcedureTests.cs",
+      "line": 11,
+      "license": "Apache-2.0",
+      "sql_sha256": "9db94362a83ea6e92b6d3867a202b4b80f31498c4600a476ccbada01e93607d9",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "batch",
+        "block",
+        "object_name",
+        "procedure",
+        "return_status",
+        "script",
+        "statements"
+      ],
+      "procedures": [
+        "sp_test_simple"
+      ],
+      "artifact_digest": "a96f87c8916e6527d8b97767ccd1ecaa27a48bb53b749b3625beab0aac3e8425",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "bare RETURN",
+          "row_counts": [],
+          "events": [],
+          "message_count": 0
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_StreamingTests_21_46370f02.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/StreamingTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/StreamingTests.cs",
+      "line": 21,
+      "license": "Apache-2.0",
+      "sql_sha256": "46370f02c3f4545928e5f853eb8a9a01b79575d845439c5d68077a6068e759ef",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "add",
+        "batch",
+        "block",
+        "char_kind",
+        "char_type",
+        "comparison",
+        "comparison_op",
+        "datatype",
+        "declare_variables",
+        "expr_list",
+        "integer",
+        "local_var",
+        "object_name",
+        "parameter_decl",
+        "parameters",
+        "print_statement",
+        "procedure",
+        "script",
+        "set_variable",
+        "statements",
+        "string",
+        "type_args",
+        "variable_decl",
+        "wait_for",
+        "wait_kind",
+        "while_statement"
+      ],
+      "procedures": [
+        "stream-messages"
+      ],
+      "artifact_digest": "c10384d7f365c1a8a7e6907acd9a5b49906f7cb5ea263c726f39de73640c884b",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "buffered PRINT loop",
+          "row_counts": [],
+          "events": [
+            {
+              "kind": "message",
+              "index": 1
+            },
+            {
+              "kind": "message",
+              "index": 2
+            },
+            {
+              "kind": "message",
+              "index": 3
+            }
+          ],
+          "message_count": 3
+        },
+        {
+          "status": 0,
+          "case": "actual WAITFOR delay",
+          "row_counts": [],
+          "events": [
+            {
+              "kind": "message",
+              "index": 1
+            }
+          ],
+          "message_count": 1
+        },
+        {
+          "case": "bounded WAITFOR",
+          "expected_failure": "WAITFOR budget exceeded"
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_TextAllocatorProcedureTests_13_fea1182d.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/TextAllocatorProcedureTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/TextAllocatorProcedureTests.cs",
+      "line": 13,
+      "license": "Apache-2.0",
+      "sql_sha256": "fea1182d21cbb1bba60dce878dd36c6142bfa391a4a9bb373ed3ad95c613efc7",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "batch",
+        "block",
+        "datatype",
+        "integer",
+        "local_var",
+        "object_name",
+        "output_mode",
+        "parameter_decl",
+        "parameters",
+        "procedure",
+        "script",
+        "set_variable",
+        "statements"
+      ],
+      "procedures": [
+        "sp_test_true_echo_text_locator"
+      ],
+      "artifact_digest": "1de7f5af3135560b46fb9811a63cac432218bd325cd47039453b33885b594af1",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "materialized locator input",
+          "row_counts": [],
+          "events": [],
+          "message_count": 0
+        },
+        {
+          "case": "reject raw ASE locator token",
+          "expected_failure": "text_locator requires"
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_TextEchoProcedureTests_16_fb485e32.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/TextEchoProcedureTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/TextEchoProcedureTests.cs",
+      "line": 16,
+      "license": "Apache-2.0",
+      "sql_sha256": "fb485e321cfcc4cb125cc57ee9397c6d06f84937965e5130ea1bb8cfca6525c0",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "batch",
+        "block",
+        "datatype",
+        "local_var",
+        "object_name",
+        "output_mode",
+        "parameter_decl",
+        "parameters",
+        "procedure",
+        "script",
+        "set_variable",
+        "statements"
+      ],
+      "procedures": [
+        "sp_test_echo_text"
+      ],
+      "artifact_digest": "359d70b40f5a724284eb9954ecfe13b98979d77db6d376a5840c1d0a881b0488",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "text above 64 KiB",
+          "row_counts": [],
+          "events": [],
+          "message_count": 0
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_TextEchoProcedureTests_31_bd2dd4d5.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/TextEchoProcedureTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/TextEchoProcedureTests.cs",
+      "line": 31,
+      "license": "Apache-2.0",
+      "sql_sha256": "bd2dd4d5b87f1f30cad833a38b69052d17be474efe2b960c6a451145adae124f",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "batch",
+        "block",
+        "datatype",
+        "integer",
+        "local_var",
+        "object_name",
+        "output_mode",
+        "parameter_decl",
+        "parameters",
+        "procedure",
+        "script",
+        "set_variable",
+        "statements"
+      ],
+      "procedures": [
+        "sp_test_echo_text_locator"
+      ],
+      "artifact_digest": "199d8cbfb403d5f007e3c85446408e39e6c6bb99cac4798ecc19b32879bc8935",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "materialized locator input",
+          "row_counts": [],
+          "events": [],
+          "message_count": 0
+        },
+        {
+          "case": "reject raw ASE locator token",
+          "expected_failure": "text_locator requires"
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_TextEchoProcedureTests_41_5536afcc.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/TextEchoProcedureTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/TextEchoProcedureTests.cs",
+      "line": 41,
+      "license": "Apache-2.0",
+      "sql_sha256": "5536afcc7c72de562358bb2d770bf118a0072890425cd78b93f5f0e98aba63bc",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "batch",
+        "block",
+        "column",
+        "datatype",
+        "declare_variables",
+        "expr_list",
+        "function_call",
+        "local_var",
+        "object_name",
+        "output_mode",
+        "parameter_decl",
+        "parameters",
+        "procedure",
+        "query",
+        "script",
+        "select_core",
+        "select_list",
+        "set_variable",
+        "statements",
+        "variable_assignment",
+        "variable_decl"
+      ],
+      "procedures": [
+        "sp_test_true_echo_text_locator"
+      ],
+      "artifact_digest": "743e2fdbcc4108daf8e44d5eded2688f1ddf90abfbd34093a6a13329e7a6fee8",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "materialized locator input",
+          "row_counts": [],
+          "events": [],
+          "message_count": 0
+        },
+        {
+          "case": "reject raw ASE locator token",
+          "expected_failure": "text_locator requires"
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_TextEchoProcedureTests_57_a5954d15.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/TextEchoProcedureTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/TextEchoProcedureTests.cs",
+      "line": 57,
+      "license": "Apache-2.0",
+      "sql_sha256": "a5954d15a197301161ff466c0961664e97496b953e58d15e7225be3c1f306215",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "batch",
+        "block",
+        "datatype",
+        "declare_variables",
+        "integer",
+        "local_var",
+        "object_name",
+        "output_mode",
+        "parameter_decl",
+        "parameters",
+        "procedure",
+        "script",
+        "set_variable",
+        "statements",
+        "variable_decl"
+      ],
+      "procedures": [
+        "sp_test_text_type_coloumn"
+      ],
+      "artifact_digest": "bfaa917a69a2c2f7eb7f7348894822b0b0afdbd8d756358dd6711065a76d8c8d",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "text/locator parameters",
+          "row_counts": [],
+          "events": [],
+          "message_count": 0
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_TextEchoProcedureTests_74_cdbbaa7a.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/TextEchoProcedureTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/TextEchoProcedureTests.cs",
+      "line": 74,
+      "license": "Apache-2.0",
+      "sql_sha256": "cdbbaa7ac9f11cfd696ca3fa9bc321b6746dd0b61d6ebe708eb34ce041831241",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "batch",
+        "block",
+        "datatype",
+        "integer",
+        "local_var",
+        "object_name",
+        "output_mode",
+        "parameter_decl",
+        "parameters",
+        "procedure",
+        "script",
+        "set_variable",
+        "statements"
+      ],
+      "procedures": [
+        "sp_just_test_echo_text"
+      ],
+      "artifact_digest": "361f7849457e6fea2f0f6432c28b6797e1cbfa4014a20e32b09ecc8291a4c835",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "text input",
+          "row_counts": [],
+          "events": [],
+          "message_count": 0
+        }
+      ]
+    },
+    {
+      "file": "procedures/DataAction_TextEchoProcedureTests_85_ca314899.sql",
+      "source": "upstream/DataAction/test/AdoNetCore.AseClient.Tests/Integration/TextEchoProcedureTests.cs",
+      "upstream_url": "https://raw.githubusercontent.com/DataAction/AdoNetCore.AseClient/a4c53a756e9a8af4e75b7e0ec882d07863967a2f/test/AdoNetCore.AseClient.Tests/Integration/TextEchoProcedureTests.cs",
+      "line": 85,
+      "license": "Apache-2.0",
+      "sql_sha256": "ca3148996ef62e9e0867271e015456cfb2a796a01cda86b399322363fc5f4c6f",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "batch",
+        "block",
+        "column_list",
+        "datatype",
+        "insert",
+        "integer",
+        "local_var",
+        "name_list",
+        "object_name",
+        "output_mode",
+        "parameter_decl",
+        "parameters",
+        "procedure",
+        "script",
+        "set_variable",
+        "statements",
+        "value_row",
+        "values"
+      ],
+      "procedures": [
+        "sp_insert_test_echo_text"
+      ],
+      "artifact_digest": "749c2334f8f10bd7f504d788de90152f9f271a79b92106cde741c2d98d388894",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "text INSERT into GridGain",
+          "row_counts": [],
+          "events": [],
+          "message_count": 0
+        }
+      ]
+    },
+    {
+      "file": "procedures/linq2db_Sybase_258_6e9a3d17.sql",
+      "source": "upstream/linq2db/Data/Create Scripts/Sybase.sql",
+      "upstream_url": "https://raw.githubusercontent.com/linq2db/linq2db/d141f5671afe0b6d2d5ab23fcd3b5ae252c2dcc9/Data/Create%20Scripts/Sybase.sql",
+      "line": 258,
+      "license": "MIT",
+      "sql_sha256": "6e9a3d17049165dfe7e15b1861222e2cd93735e7c4af0592cf0b13f0e9a2f2b8",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "batch",
+        "column_list",
+        "insert",
+        "name_list",
+        "object_name",
+        "procedure",
+        "replace_option",
+        "return_status",
+        "script",
+        "statements",
+        "string",
+        "value_row",
+        "values"
+      ],
+      "procedures": [
+        "AddIssue792Record"
+      ],
+      "artifact_digest": "cebce7bf16e01af450eb9428687cab6820596520f8f048e9f357c512461d36dd",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "identity INSERT",
+          "row_counts": [],
+          "events": [],
+          "message_count": 0
+        }
+      ]
+    },
+    {
+      "file": "procedures/linq2db_Sybase_264_5c58cc0c.sql",
+      "source": "upstream/linq2db/Data/Create Scripts/Sybase.sql",
+      "upstream_url": "https://raw.githubusercontent.com/linq2db/linq2db/d141f5671afe0b6d2d5ab23fcd3b5ae252c2dcc9/Data/Create%20Scripts/Sybase.sql",
+      "line": 264,
+      "license": "MIT",
+      "sql_sha256": "5c58cc0c8db39a7307208c949397925b6c7f954c86136f22421b56e8120c4d62",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "original_capabilities": [],
+      "ast_kinds": [
+        "batch",
+        "from_clause",
+        "joined_table",
+        "object_name",
+        "procedure",
+        "query",
+        "script",
+        "select_core",
+        "select_list",
+        "star",
+        "statements",
+        "table_reference"
+      ],
+      "procedures": [
+        "Person_SelectAll"
+      ],
+      "artifact_digest": "246f19fdc684a7785eaf548fe3242fb3576fb1d7a84d925664234061ab8498f9",
+      "wrapper_state": "passed",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "schema-based SELECT star",
+          "row_counts": [
+            2
+          ],
+          "events": [
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 0
+        }
+      ]
+    },
+    {
+      "file": "procedures/Hruodland_sp_#count_9_ff4bfc02.sql",
+      "source": "upstream/Hruodland/sql/sp_#count.sql",
+      "upstream_url": "https://raw.githubusercontent.com/Hruodland/sap_ase_procs/c11a36833b379470097fe3808343044793de4f60/sql/sp_%23count.sql",
+      "line": 9,
+      "license": "MIT; see per-file notices",
+      "sql_sha256": "ff4bfc02630f3f6e3a0935defa4789f67c36c1b9daac39206ac99bbe3e32a7ee",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "adaptation": "GG-9-WASM-Sybase/sql/metadata/sp_count.sql",
+      "adaptation_kind": "metadata",
+      "adaptation_sha256": "bc6b04629bbe657e3f2aa90ba268865369b3f5a21ccaf61a4841d3d2a53fee22",
+      "original_capabilities": [
+        "ASE catalog sysindexes",
+        "ASE catalog sysobjects",
+        "ASE function data_pages",
+        "ASE function db_id",
+        "ASE function object_name",
+        "ASE function row_count",
+        "ASE session variable @@pagesize"
+      ],
+      "ast_kinds": [
+        "add",
+        "alias",
+        "batch",
+        "block",
+        "builtin_keyword",
+        "column",
+        "column_alias",
+        "comparison",
+        "comparison_op",
+        "datatype",
+        "declare_variables",
+        "divide",
+        "expr_list",
+        "from_clause",
+        "function_call",
+        "group_by",
+        "integer",
+        "into_table",
+        "join_clause",
+        "join_type",
+        "joined_table",
+        "local_var",
+        "logical_and",
+        "multiply",
+        "named_projection",
+        "object_name",
+        "on_off",
+        "order_by",
+        "order_item",
+        "procedure",
+        "query",
+        "replace_option",
+        "return_status",
+        "script",
+        "select_core",
+        "select_item",
+        "select_list",
+        "set_options",
+        "statements",
+        "string",
+        "system_variable",
+        "table_reference",
+        "variable_assignment",
+        "variable_decl",
+        "where_clause"
+      ],
+      "procedures": [
+        "sp_#count"
+      ],
+      "artifact_digest": "36e76a70077a9737010629ab5664af7d7388877939e9b212a94aab675f7824f2",
+      "wrapper_state": "adapted",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "exact populated/empty counts and NULL sizes (direct name)",
+          "row_counts": [
+            3
+          ],
+          "events": [
+            {
+              "kind": "message",
+              "index": 1
+            },
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 1
+        },
+        {
+          "status": 0,
+          "case": "schema-isolated counts",
+          "row_counts": [
+            1
+          ],
+          "events": [
+            {
+              "kind": "message",
+              "index": 1
+            },
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 1
+        },
+        {
+          "status": 0,
+          "case": "quote metadata identifiers for COUNT",
+          "row_counts": [
+            1
+          ],
+          "events": [
+            {
+              "kind": "message",
+              "index": 1
+            },
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 1
+        },
+        {
+          "status": 0,
+          "case": "fresh count after thin-client write",
+          "row_counts": [
+            1
+          ],
+          "events": [
+            {
+              "kind": "message",
+              "index": 1
+            },
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 1
+        },
+        {
+          "status": 0,
+          "case": "empty table filter",
+          "row_counts": [
+            0
+          ],
+          "events": [
+            {
+              "kind": "message",
+              "index": 1
+            },
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 1
+        },
+        {
+          "status": 0,
+          "case": "default schema enumeration excludes work tables",
+          "row_counts": [
+            20
+          ],
+          "events": [
+            {
+              "kind": "message",
+              "index": 1
+            },
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 1
+        }
+      ]
+    },
+    {
+      "file": "procedures/Hruodland_sp_#ls_9_5cde633a.sql",
+      "source": "upstream/Hruodland/sql/sp_#ls.sql",
+      "upstream_url": "https://raw.githubusercontent.com/Hruodland/sap_ase_procs/c11a36833b379470097fe3808343044793de4f60/sql/sp_%23ls.sql",
+      "line": 9,
+      "license": "MIT; see per-file notices",
+      "sql_sha256": "5cde633aa1208128c45b8050d51e863409358d4af6c74531d283a9a4310380fd",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "adaptation": "GG-9-WASM-Sybase/sql/metadata/sp_ls.sql",
+      "adaptation_kind": "metadata",
+      "adaptation_sha256": "10f24f2a49317f3a2aaf272d2f8c5ab3131dcfd2ffcc9880f29004ba31dc3460",
+      "original_capabilities": [
+        "ASE catalog sybsystemprocs.sysobjects",
+        "ASE catalog sysobjects",
+        "ASE function user_name"
+      ],
+      "ast_kinds": [
+        "add",
+        "batch",
+        "block",
+        "char_kind",
+        "char_type",
+        "column",
+        "comparison",
+        "comparison_op",
+        "convert_expr",
+        "datatype",
+        "default_argument",
+        "expr_list",
+        "from_clause",
+        "function_call",
+        "if_statement",
+        "in_predicate",
+        "integer",
+        "joined_table",
+        "like",
+        "local_var",
+        "named_projection",
+        "object_name",
+        "omitted_owner",
+        "order_by",
+        "order_item",
+        "parameter_decl",
+        "parameters",
+        "print_statement",
+        "procedure",
+        "query",
+        "replace_option",
+        "return_status",
+        "script",
+        "select_core",
+        "select_list",
+        "set_operator",
+        "statements",
+        "string",
+        "table_reference",
+        "type_args",
+        "where_clause"
+      ],
+      "procedures": [
+        "sp_#ls"
+      ],
+      "artifact_digest": "a8e66d28ceecc49797b1ba19eb47b9ebdbc1cbeca789b920e497e70035ec79c1",
+      "wrapper_state": "adapted",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "table substring filtering (direct name)",
+          "row_counts": [
+            3
+          ],
+          "events": [
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 0
+        },
+        {
+          "status": 0,
+          "case": "table type and schema filter",
+          "row_counts": [
+            1
+          ],
+          "events": [
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 0
+        },
+        {
+          "status": 0,
+          "case": "GridGain system views",
+          "row_counts": [
+            23
+          ],
+          "events": [
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 0
+        },
+        {
+          "status": 1,
+          "case": "unsupported category D",
+          "row_counts": [],
+          "events": [
+            {
+              "kind": "message",
+              "index": 1
+            }
+          ],
+          "message_count": 1
+        },
+        {
+          "status": 1,
+          "case": "unsupported category P",
+          "row_counts": [],
+          "events": [
+            {
+              "kind": "message",
+              "index": 1
+            }
+          ],
+          "message_count": 1
+        },
+        {
+          "status": 1,
+          "case": "unsupported category TR",
+          "row_counts": [],
+          "events": [
+            {
+              "kind": "message",
+              "index": 1
+            }
+          ],
+          "message_count": 1
+        },
+        {
+          "status": 1,
+          "case": "unsupported category V",
+          "row_counts": [],
+          "events": [
+            {
+              "kind": "message",
+              "index": 1
+            }
+          ],
+          "message_count": 1
+        },
+        {
+          "status": 1,
+          "case": "unsupported category R",
+          "row_counts": [],
+          "events": [
+            {
+              "kind": "message",
+              "index": 1
+            }
+          ],
+          "message_count": 1
+        },
+        {
+          "status": 1,
+          "case": "unsupported category SP",
+          "row_counts": [],
+          "events": [
+            {
+              "kind": "message",
+              "index": 1
+            }
+          ],
+          "message_count": 1
+        },
+        {
+          "status": 0,
+          "case": "object filter stays data",
+          "row_counts": [
+            0
+          ],
+          "events": [
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 0
+        },
+        {
+          "status": 0,
+          "case": "default object pattern",
+          "row_counts": [
+            20
+          ],
+          "events": [
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 0
+        }
+      ]
+    },
+    {
+      "file": "procedures/Hruodland_sp_#ps_10_a4417bbb.sql",
+      "source": "upstream/Hruodland/sql/sp_#ps.sql",
+      "upstream_url": "https://raw.githubusercontent.com/Hruodland/sap_ase_procs/c11a36833b379470097fe3808343044793de4f60/sql/sp_%23ps.sql",
+      "line": 10,
+      "license": "MIT; see per-file notices",
+      "sql_sha256": "a4417bbb45f9046876b46157f8fd05f68ef09a54b705a4e90bf79c9ec97d7340",
+      "parsed": true,
+      "compiled": false,
+      "executed_on_ase": false,
+      "executed_on_gridgain": false,
+      "original_capabilities": [
+        "ASE catalog master.spt_values",
+        "ASE catalog master.syslocks",
+        "ASE catalog master.syslogins",
+        "ASE catalog master.sysprocesses",
+        "ASE catalog master.systransactions",
+        "ASE function db_name",
+        "ASE function object_name",
+        "ASE function suser_name",
+        "ASE session variable @@error",
+        "ASE session variable @@spid"
+      ],
+      "ast_kinds": [
+        "alias",
+        "arithmetic_option",
+        "batch",
+        "block",
+        "column",
+        "comparison",
+        "comparison_op",
+        "datatype",
+        "declare_variables",
+        "expr_list",
+        "from_clause",
+        "function_call",
+        "group_by",
+        "integer",
+        "join_clause",
+        "join_type",
+        "joined_table",
+        "local_var",
+        "logical_and",
+        "named_projection",
+        "not_in",
+        "not_like",
+        "object_name",
+        "omitted_owner",
+        "on_off",
+        "order_by",
+        "order_item",
+        "print_statement",
+        "procedure",
+        "quantifier",
+        "query",
+        "replace_option",
+        "return_status",
+        "script",
+        "select_core",
+        "select_item",
+        "select_list",
+        "set_arithmetic",
+        "set_options",
+        "statements",
+        "string",
+        "system_variable",
+        "table_reference",
+        "variable_assignment",
+        "variable_decl",
+        "where_clause"
+      ],
+      "capabilities": [
+        "ASE catalog master.spt_values",
+        "ASE catalog master.syslocks",
+        "ASE catalog master.syslogins",
+        "ASE catalog master.sysprocesses",
+        "ASE catalog master.systransactions",
+        "ASE function db_name",
+        "ASE function object_name",
+        "ASE function suser_name",
+        "ASE session variable @@error",
+        "ASE session variable @@spid"
+      ],
+      "diagnostic": "Requires unavailable ASE services: ASE catalog master.spt_values, ASE catalog master.syslocks, ASE catalog master.syslogins, ASE catalog master.sysprocesses, ASE catalog master.systransactions, ASE function db_name, ASE function object_name, ASE function suser_name, ASE session variable @@error, ASE session variable @@spid",
+      "wrapper_state": "blocked",
+      "wasm_executed": false,
+      "wrapper_rejection_verified": true,
+      "wrapper_checks": [
+        {
+          "case": "ASE service rejection",
+          "expected_failure": "Requires unavailable ASE services"
+        }
+      ]
+    },
+    {
+      "file": "procedures/Hruodland_sp_#quickref_12_be0ecb2d.sql",
+      "source": "upstream/Hruodland/sql/sp_#quickref.sql",
+      "upstream_url": "https://raw.githubusercontent.com/Hruodland/sap_ase_procs/c11a36833b379470097fe3808343044793de4f60/sql/sp_%23quickref.sql",
+      "line": 12,
+      "license": "MIT; see per-file notices",
+      "sql_sha256": "be0ecb2dfd1759c5c40604a181daa263252df5873b00cc6027c185fe7f356a33",
+      "parsed": true,
+      "compiled": false,
+      "executed_on_ase": false,
+      "executed_on_gridgain": false,
+      "original_capabilities": [
+        "ASE function db_id",
+        "ASE session variable @@version"
+      ],
+      "ast_kinds": [
+        "add",
+        "batch",
+        "block",
+        "builtin_keyword",
+        "case_expr",
+        "char_kind",
+        "char_type",
+        "column",
+        "comparison",
+        "comparison_op",
+        "datatype",
+        "declare_variables",
+        "default_argument",
+        "else_value",
+        "expr_list",
+        "from_clause",
+        "function_call",
+        "if_statement",
+        "integer",
+        "is_null",
+        "joined_table",
+        "like",
+        "local_var",
+        "logical_and",
+        "object_name",
+        "on_off",
+        "order_by",
+        "order_item",
+        "parameter_decl",
+        "parameters",
+        "print_statement",
+        "procedure",
+        "quantifier",
+        "query",
+        "replace_option",
+        "return_status",
+        "script",
+        "searched_when",
+        "select_core",
+        "select_item",
+        "select_list",
+        "set_options",
+        "statements",
+        "string",
+        "system_variable",
+        "table_reference",
+        "type_args",
+        "variable_decl",
+        "where_clause"
+      ],
+      "capabilities": [
+        "ASE function db_id",
+        "ASE session variable @@version"
+      ],
+      "diagnostic": "Requires unavailable ASE services: ASE function db_id, ASE session variable @@version",
+      "wrapper_state": "blocked",
+      "wasm_executed": false,
+      "wrapper_rejection_verified": true,
+      "wrapper_checks": [
+        {
+          "case": "ASE service rejection",
+          "expected_failure": "Requires unavailable ASE services"
+        }
+      ]
+    },
+    {
+      "file": "procedures/Hruodland_sp_#select_11_113525f1.sql",
+      "source": "upstream/Hruodland/sql/sp_#select.sql",
+      "upstream_url": "https://raw.githubusercontent.com/Hruodland/sap_ase_procs/c11a36833b379470097fe3808343044793de4f60/sql/sp_%23select.sql",
+      "line": 11,
+      "license": "MIT; see per-file notices",
+      "sql_sha256": "113525f14525720120bb4718d79d3409d464d23f81355a19b7e4fddc85e6dfbf",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": true,
+      "adaptation": "GG-9-WASM-Sybase/sql/metadata/sp_select.sql",
+      "adaptation_kind": "metadata",
+      "adaptation_sha256": "d99be867c0ac60345897e21434a1f83fd246bce2e792e06a97ade4491113ff38",
+      "original_capabilities": [
+        "ASE catalog syscolumns",
+        "ASE function object_id"
+      ],
+      "ast_kinds": [
+        "add",
+        "batch",
+        "block",
+        "builtin_keyword",
+        "char_kind",
+        "char_type",
+        "column",
+        "column_alias",
+        "column_def",
+        "comparison",
+        "comparison_op",
+        "create_table",
+        "datatype",
+        "declare_variables",
+        "expr_list",
+        "from_clause",
+        "function_call",
+        "if_statement",
+        "insert",
+        "integer",
+        "is_not_null",
+        "is_null",
+        "joined_table",
+        "local_var",
+        "logical_and",
+        "object_name",
+        "on_off",
+        "parameter_decl",
+        "parameters",
+        "print_statement",
+        "procedure",
+        "query",
+        "replace_option",
+        "return_status",
+        "script",
+        "select_core",
+        "select_item",
+        "select_list",
+        "set_operator",
+        "set_options",
+        "statements",
+        "string",
+        "table_reference",
+        "type_args",
+        "value_row",
+        "values",
+        "variable_assignment",
+        "variable_decl",
+        "where_clause",
+        "while_statement"
+      ],
+      "procedures": [
+        "sp_#select"
+      ],
+      "artifact_digest": "819e9d7b2319204a2f0eaa9ece290d9076a99520970b226366c1f5d3fd10dba4",
+      "wrapper_state": "adapted",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "alphabetical SELECT command (direct name)",
+          "row_counts": [
+            5
+          ],
+          "events": [
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 0
+        },
+        {
+          "status": 0,
+          "case": "single-column command",
+          "row_counts": [
+            3
+          ],
+          "events": [
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 0
+        },
+        {
+          "status": 0,
+          "case": "schema-qualified command",
+          "row_counts": [
+            4
+          ],
+          "events": [
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 0
+        },
+        {
+          "status": 0,
+          "case": "quoted table and reserved/quoted columns",
+          "row_counts": [
+            5
+          ],
+          "events": [
+            {
+              "kind": "result_set",
+              "index": 1
+            }
+          ],
+          "message_count": 0
+        },
+        {
+          "status": 1,
+          "case": "missing/literal name DOES_NOT_EXIST",
+          "row_counts": [],
+          "events": [
+            {
+              "kind": "message",
+              "index": 1
+            }
+          ],
+          "message_count": 1
+        },
+        {
+          "status": 1,
+          "case": "missing/literal name '; DROP TABLE META_TARGET;--",
+          "row_counts": [],
+          "events": [
+            {
+              "kind": "message",
+              "index": 1
+            }
+          ],
+          "message_count": 1
+        },
+        {
+          "status": 1,
+          "case": "missing/literal name PUBLIC.META_TARGET",
+          "row_counts": [],
+          "events": [
+            {
+              "kind": "message",
+              "index": 1
+            }
+          ],
+          "message_count": 1
+        },
+        {
+          "status": 1,
+          "case": "NULL table name",
+          "row_counts": [],
+          "events": [
+            {
+              "kind": "message",
+              "index": 1
+            }
+          ],
+          "message_count": 1
+        }
+      ]
+    },
+    {
+      "file": "procedures/Hruodland_sp_#top_11_4c7ab53e.sql",
+      "source": "upstream/Hruodland/sql/sp_#top.sql",
+      "upstream_url": "https://raw.githubusercontent.com/Hruodland/sap_ase_procs/c11a36833b379470097fe3808343044793de4f60/sql/sp_%23top.sql",
+      "line": 11,
+      "license": "MIT; see per-file notices",
+      "sql_sha256": "4c7ab53ebd90fec4a4bbc8e2ec662b916de7017eb6f91bebbc4a1677974ee7d9",
+      "parsed": true,
+      "compiled": false,
+      "executed_on_ase": false,
+      "executed_on_gridgain": false,
+      "original_capabilities": [
+        "ASE catalog master.syslogins",
+        "ASE catalog master.sysprocesses",
+        "ASE function db_name",
+        "ASE function proc_role",
+        "ASE function suser_name"
+      ],
+      "ast_kinds": [
+        "add",
+        "batch",
+        "block",
+        "builtin_keyword",
+        "call_arg",
+        "call_args",
+        "capture_status",
+        "char_kind",
+        "char_type",
+        "column",
+        "column_alias",
+        "comparison",
+        "comparison_op",
+        "continue_statement",
+        "datatype",
+        "dbcc",
+        "declare_variables",
+        "default_argument",
+        "direction",
+        "drop_object",
+        "execute_procedure",
+        "expr_list",
+        "from_clause",
+        "function_call",
+        "if_statement",
+        "integer",
+        "into_table",
+        "is_not_null",
+        "joined_table",
+        "local_var",
+        "logical_and",
+        "null",
+        "object_kind",
+        "object_name",
+        "omitted_owner",
+        "on_off",
+        "order_by",
+        "order_item",
+        "parameter_decl",
+        "parameters",
+        "print_statement",
+        "procedure",
+        "query",
+        "replace_option",
+        "scalar_subquery",
+        "script",
+        "select_core",
+        "select_item",
+        "select_list",
+        "set_options",
+        "statements",
+        "string",
+        "system_variable",
+        "table_reference",
+        "type_args",
+        "variable_assignment",
+        "variable_decl",
+        "wait_for",
+        "wait_kind",
+        "where_clause",
+        "while_statement"
+      ],
+      "capabilities": [
+        "ASE catalog master.syslogins",
+        "ASE catalog master.sysprocesses",
+        "ASE function db_name",
+        "ASE function proc_role",
+        "ASE function suser_name"
+      ],
+      "diagnostic": "Requires unavailable ASE services: ASE catalog master.syslogins, ASE catalog master.sysprocesses, ASE function db_name, ASE function proc_role, ASE function suser_name",
+      "wrapper_state": "blocked",
+      "wasm_executed": false,
+      "wrapper_rejection_verified": true,
+      "wrapper_checks": [
+        {
+          "case": "ASE service rejection",
+          "expected_failure": "Requires unavailable ASE services"
+        }
+      ]
+    },
+    {
+      "file": "procedures/Hruodland_sp_thresholdaction_9_2484538a.sql",
+      "source": "upstream/Hruodland/sql/sp_thresholdaction.sql",
+      "upstream_url": "https://raw.githubusercontent.com/Hruodland/sap_ase_procs/c11a36833b379470097fe3808343044793de4f60/sql/sp_thresholdaction.sql",
+      "line": 9,
+      "license": "MIT; see per-file notices",
+      "sql_sha256": "2484538a494a2d6876c0728332825bc29eb847f20f358612a2a0ebdea0833175",
+      "parsed": true,
+      "compiled": true,
+      "executed_on_ase": false,
+      "executed_on_gridgain": false,
+      "adaptation": "GG-9-WASM-Sybase/sql/metadata/sp_thresholdaction.sql",
+      "adaptation_kind": "mock",
+      "adaptation_sha256": "4c6b92585aa9e720c48595147037a1ad96e88512a55c7dbc14caac94d6736508",
+      "original_capabilities": [
+        "ASE catalog master.sysdatabases",
+        "ASE catalog master.syslogshold",
+        "ASE catalog master.sysprocesses",
+        "ASE catalog master.syssegments",
+        "ASE catalog master.systransactions",
+        "ASE database/log DUMP",
+        "ASE function db_id",
+        "ASE function lct_admin",
+        "ASE function loginfo",
+        "ASE function object_id",
+        "ASE function reserved_pages",
+        "ASE session variable @@error",
+        "ASE session variable @@pagesize",
+        "ASE session variable @@thresh_hysteresis",
+        "dynamic EXEC"
+      ],
+      "ast_kinds": [
+        "add",
+        "alias",
+        "batch",
+        "bit_and",
+        "block",
+        "char_kind",
+        "char_type",
+        "column",
+        "column_alias",
+        "comparison",
+        "comparison_op",
+        "convert_expr",
+        "datatype",
+        "declare_variables",
+        "direction",
+        "divide",
+        "dump_device",
+        "dump_kind",
+        "dump_option",
+        "dump_options",
+        "dump_statement",
+        "execute_string",
+        "exists",
+        "expr_list",
+        "from_clause",
+        "function_call",
+        "if_statement",
+        "integer",
+        "join_clause",
+        "join_type",
+        "joined_table",
+        "local_var",
+        "logical_and",
+        "multiply",
+        "object_name",
+        "omitted_owner",
+        "on_off",
+        "order_by",
+        "order_item",
+        "parameter_decl",
+        "parameters",
+        "print_statement",
+        "procedure",
+        "query",
+        "replace_option",
+        "return_status",
+        "script",
+        "select_core",
+        "select_item",
+        "select_list",
+        "set_options",
+        "set_variable",
+        "statements",
+        "string",
+        "system_variable",
+        "table_reference",
+        "top_clause",
+        "type_args",
+        "variable_assignment",
+        "variable_decl",
+        "where_clause"
+      ],
+      "procedures": [
+        "sp_thresholdaction"
+      ],
+      "artifact_digest": "a8aafacc74e02be9ce20c1a683911383dfe64afb2e0265751ca706b7880d859f",
+      "wrapper_state": "mocked",
+      "wasm_executed": true,
+      "wrapper_rejection_verified": false,
+      "wrapper_checks": [
+        {
+          "status": 0,
+          "case": "mock threshold status 0 (direct name)",
+          "row_counts": [],
+          "events": [
+            {
+              "kind": "message",
+              "index": 1
+            }
+          ],
+          "message_count": 1
+        },
+        {
+          "status": 0,
+          "case": "mock threshold status 1 (direct name)",
+          "row_counts": [],
+          "events": [
+            {
+              "kind": "message",
+              "index": 1
+            }
+          ],
+          "message_count": 1
+        }
+      ]
+    }
+  ]
+}

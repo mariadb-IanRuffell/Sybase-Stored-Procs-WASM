@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Standalone build of the job jar against released GridGain 9 artifacts (no GridGain source checkout needed).
+     The Gradle build (build.gradle / run.sh) remains the way to run the embedded-node demo. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>example.sybase</groupId>
+  <artifactId>sybase-wasm-jobs</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <gridgain.version>9.2.0-b1</gridgain.version>
+    <chicory.version>1.6.1</chicory.version>
+    <jackson.version>2.17.2</jackson.version>
+  </properties>
+
+  <repositories>
+    <repository>
+      <id>gridgain-external</id>
+      <url>https://www.gridgainsystems.com/nexus/content/repositories/external</url>
+    </repository>
+  </repositories>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.gridgain</groupId>
+      <artifactId>ignite-api</artifactId>
+      <version>${gridgain.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.dylibso.chicory</groupId>
+      <artifactId>runtime</artifactId>
+      <version>${chicory.version}</version>
+      <!-- on the nodes' classpath (each node's lib/ or ext-lib directory): loaded once and kept warm -->
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.dylibso.chicory</groupId>
+      <artifactId>compiler</artifactId>
+      <version>${chicory.version}</version>
+      <!-- run-time AOT fallback only (modules not compiled at build time); not needed on the nodes -->
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.dylibso.chicory</groupId>
+      <artifactId>build-time-compiler</artifactId>
+      <version>${chicory.version}</version>
+      <!-- used by build-tools/AotGenerate.java (see exec-maven-plugin below) -->
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>${jackson.version}</version>
+      <!-- the nodes ship Jackson; bundling our own makes every job load and initialise it cold -->
+      <scope>provided</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <finalName>sybase-wasm-jobs</finalName>
+    <resources>
+      <resource><directory>generated</directory></resource>
+    </resources>
+    <plugins>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.5.0</version>
+        <executions>
+          <execution>
+            <id>aot-compile-wasm</id>
+            <phase>process-classes</phase>
+            <goals><goal>exec</goal></goals>
+            <configuration>
+              <executable>${java.home}/bin/java</executable>
+              <classpathScope>compile</classpathScope>
+              <arguments>
+                <argument>-cp</argument>
+                <classpath/>
+                <argument>${project.basedir}/build-tools/AotGenerate.java</argument>
+                <argument>${project.basedir}/generated</argument>
+                <argument>${project.build.outputDirectory}</argument>
+              </arguments>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+        <configuration>
+          <!-- ComputeDemo embeds a node (ignite-runner); only the job goes in the unit -->
+          <excludes><exclude>**/ComputeDemo.java</exclude><exclude>**/Customer360Checks.java</exclude><exclude>**/CorpusChecks.java</exclude><exclude>**/ExecuteSqlDemo.java</exclude><exclude>**/ExecuteJdbcDemo.java</exclude><exclude>**/ExecuteDemoServer.java</exclude></excludes>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-shade-plugin</artifactId>
+        <version>3.5.3</version>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals><goal>shade</goal></goals>
+            <configuration>
+              <createDependencyReducedPom>false</createDependencyReducedPom>
+              <filters>
+                <filter>
+                  <artifact>*:*</artifact>
+                  <excludes>
+                    <exclude>META-INF/*.SF</exclude><exclude>META-INF/*.DSA</exclude><exclude>META-INF/*.RSA</exclude>
+                    <exclude>META-INF/MANIFEST.MF</exclude><exclude>module-info.class</exclude><exclude>META-INF/versions/**</exclude>
+                  </excludes>
+                </filter>
+              </filters>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

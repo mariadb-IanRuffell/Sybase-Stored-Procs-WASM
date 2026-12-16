@@ -31,6 +31,28 @@ openspec/
 
 Suggested reading order: `project.md`, then `procedure-invocation`, `sql-host-interface` and `transactions`.
 
+## Implementation
+
+```
+implementation/
+  ase.lark, ase_parser.py, compiler.py, gg9_compiler.py   T-SQL parser and the typed GridGain 9 compiler (Python)
+  test_*.py                                               compiler tests (17)
+  corpus/                                                 37 pinned upstream ASE fixtures, coverage report, evidence
+  GG-9-WASM-Sybase/                                       Java host (compute job), prepare.py, build and run scripts,
+                                                          EXECUTE patch, JDBC/ODBC demos, generated WASM artifacts
+sql/reference/                                            reference schema and the six Customer 360 procedures
+```
+
+```sh
+python3 -m venv implementation/.venv && implementation/.venv/bin/pip install -r implementation/requirements.txt
+cd implementation && .venv/bin/python -m unittest discover          # compiler tests
+cd GG-9-WASM-Sybase && ../.venv/bin/python prepare.py               # regenerate WASM artifacts
+mvn -q -DskipTests package                                          # deployment unit with build-time AOT
+GG_SOURCE=/path/to/gridgain-9 ./run_customer360.sh                  # embedded-node regression (needs a GridGain 9 checkout)
+```
+
+The ASE parity harness is not included: it needed a live Sybase server and tooling outside this repository.
+
 ## Using it
 
 The layout follows OpenSpec conventions: `specs/<capability>/spec.md` states requirements with `SHALL` and
