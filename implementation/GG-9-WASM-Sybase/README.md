@@ -433,7 +433,7 @@ runtime and wasm jars into each node's `lib/` directory (see the performance sec
 ./deploy.sh      # Maven build (pom.xml) and REST deploy of unit sybase-wasm-example, old versions removed
 ```
 
-`deploy.sh` reads the cluster's REST address from `GG_REST` (default `http://localhost:11300`).
+`deploy.sh` reads the cluster's REST address from `GG_REST` (default `http://localhost:10300`).
 
 ### Parity against a real Sybase ASE
 

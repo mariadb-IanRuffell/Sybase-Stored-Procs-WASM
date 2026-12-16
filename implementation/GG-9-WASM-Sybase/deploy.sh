@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Build the job jar (Maven, against the released GridGain 9 artifacts) and deploy it to a running GridGain 9 cluster
 # as the deployment unit "sybase-wasm-example". Every deploy is a new version (1.0.<epoch>); callers use "latest".
-#   ./deploy.sh        REST port of node1 is localhost:11300 (override with GG_REST)
+#   ./deploy.sh        REST port of node1 is localhost:10300 (override with GG_REST)
 # Regenerate the WASM first if a procedure changed:  python3 prepare.py (from a venv with ../requirements.txt)
 set -euo pipefail
 cd "$(dirname "$0")"
-REST="${GG_REST:-http://localhost:11300}/management/v1/deployment"
+REST="${GG_REST:-http://localhost:10300}/management/v1/deployment"
 UNIT=sybase-wasm-example
 mvn -q -DskipTests package
 VER="1.0.$(date +%s)"

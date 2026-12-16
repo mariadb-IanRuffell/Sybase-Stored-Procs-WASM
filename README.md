@@ -40,6 +40,7 @@ implementation/
   corpus/                                                 37 pinned upstream ASE fixtures, coverage report, evidence
   GG-9-WASM-Sybase/                                       Java host (compute job), prepare.py, build and run scripts,
                                                           EXECUTE patch, JDBC/ODBC demos, generated WASM artifacts
+cluster/                                                  local 3-node GridGain 9 cluster (Docker), smoke test
 sql/reference/                                            reference schema and the six Customer 360 procedures
 ```
 
@@ -49,6 +50,15 @@ cd implementation && .venv/bin/python -m unittest discover          # compiler t
 cd GG-9-WASM-Sybase && ../.venv/bin/python prepare.py               # regenerate WASM artifacts
 mvn -q -DskipTests package                                          # deployment unit with build-time AOT
 GG_SOURCE=/path/to/gridgain-9 ./run_customer360.sh                  # embedded-node regression (needs a GridGain 9 checkout)
+```
+
+Local cluster (Docker, 3 nodes, persistent; client ports 10800-10802, REST 10300-10302):
+
+```sh
+export GG_LICENSE_FILE=/path/to/gridgain-license.json   # optional; never commit it
+./cluster/cluster.sh up                                  # builds the job jar, starts and initialises the cluster
+(cd implementation/GG-9-WASM-Sybase && ./deploy.sh)      # deploys the unit sybase-wasm-example
+cd implementation/GG-9-WASM-Sybase/parity && mvn -q dependency:copy-dependencies && java -cp "target/lib/*" ../../../cluster/Smoke.java ../generated/customer360-schema.sql
 ```
 
 The ASE parity harness (`implementation/GG-9-WASM-Sybase/parity/`) needs only an ASE server and a GridGain cluster; see the host README.
