@@ -17,7 +17,7 @@ import org.apache.ignite.deployment.DeploymentUnit;
 final class Customer360Checks {
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final JobDescriptor<String, String> JOB = JobDescriptor.<String, String>builder("example.sybase.SybaseWasmJob")
-            .units(new DeploymentUnit("sybase-wasm-example", "1.0.0"))
+            .units(new DeploymentUnit("sybase-wasm-example", System.getenv().getOrDefault("SYBASE_UNIT_VERSION", "1.0.0")))
             .options(JobExecutionOptions.builder().maxRetries(0).build()).build();
 
     static void run(IgniteClient client, Path example, Map<String, Object> evidence) throws Exception {

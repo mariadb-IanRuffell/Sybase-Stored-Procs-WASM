@@ -435,6 +435,17 @@ runtime and wasm jars into each node's `lib/` directory (see the performance sec
 
 `deploy.sh` reads the cluster's REST address from `GG_REST` (default `http://localhost:10300`).
 
+### Customer 360 checks on the cluster
+
+`Customer360ClusterRun` runs the same checks as the embedded demo (all six procedures, typed round trips, cursor upsert,
+rollback) against the running cluster. It drops and recreates the Customer 360 tables, so use a scratch cluster:
+
+```sh
+(cd parity && mvn -q dependency:copy-dependencies)
+mkdir -p target/c360 && javac -d target/c360 -cp "parity/target/lib/*" src/main/java/example/sybase/Customer360{Checks,ClusterRun}.java
+SYBASE_UNIT_VERSION=latest java -Duser.timezone=UTC -cp "target/c360:parity/target/lib/*" example.sybase.Customer360ClusterRun .
+```
+
 ### Parity against a real Sybase ASE
 
 [`parity/`](parity/) runs the real stored procedures on ASE and their WASM compilations on GridGain with the same inputs,
