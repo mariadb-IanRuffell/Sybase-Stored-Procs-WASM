@@ -28,7 +28,7 @@ index 3f5fc96516..6445e78fdd 100644
  
          assertEquals(types, JdbcQueryEventHandlerImpl.SELECT_STATEMENT_QUERIES);
 diff --git a/modules/runner/src/main/java/org/apache/ignite/internal/app/IgniteImpl.java b/modules/runner/src/main/java/org/apache/ignite/internal/app/IgniteImpl.java
-index afc65e22e0..c25ff121ed 100644
+index afc65e22e0..f2d692bbb5 100644
 --- a/modules/runner/src/main/java/org/apache/ignite/internal/app/IgniteImpl.java
 +++ b/modules/runner/src/main/java/org/apache/ignite/internal/app/IgniteImpl.java
 @@ -57,6 +57,7 @@ import java.util.function.BiPredicate;
@@ -62,7 +62,7 @@ index afc65e22e0..c25ff121ed 100644
  import org.apache.ignite.internal.sql.engine.exec.exp.SqlExpressionFactory;
  import org.apache.ignite.internal.sql.engine.exec.exp.SqlExpressionFactoryImpl;
  import org.apache.ignite.internal.sql.engine.exec.kill.KillCommandHandler;
-@@ -376,6 +381,7 @@ import org.apache.ignite.internal.version.DefaultIgniteProductVersionSource;
+@@ -376,12 +381,14 @@ import org.apache.ignite.internal.version.DefaultIgniteProductVersionSource;
  import org.apache.ignite.internal.worker.CriticalWorkerWatchdog;
  import org.apache.ignite.internal.worker.ThreadAssertions;
  import org.apache.ignite.lang.IgniteException;
@@ -70,7 +70,14 @@ index afc65e22e0..c25ff121ed 100644
  import org.apache.ignite.network.IgniteCluster;
  import org.apache.ignite.network.NetworkAddress;
  import org.apache.ignite.network.NodeMetadata;
-@@ -2001,6 +2007,7 @@ public class IgniteImpl implements Ignite {
+ import org.apache.ignite.raft.jraft.rpc.impl.RaftGroupEventsClientListener;
+ import org.apache.ignite.sql.IgniteSql;
+ import org.apache.ignite.table.IgniteTables;
++import org.apache.ignite.table.Tuple;
+ import org.apache.ignite.tx.IgniteTransactions;
+ import org.gridgain.internal.cdc.api.CdcManager;
+ import org.gridgain.internal.cdc.api.source.SourceType;
+@@ -2001,6 +2008,7 @@ public class IgniteImpl implements Ignite {
                  licenseFeatureChecker);
  
          killCommandHandler.register(computeKillHandler(compute));
@@ -78,12 +85,12 @@ index afc65e22e0..c25ff121ed 100644
  
          authenticationManager = createAuthenticationManager();
  
-@@ -3218,6 +3225,33 @@ public class IgniteImpl implements Ignite {
+@@ -3218,6 +3226,39 @@ public class IgniteImpl implements Ignite {
          eventLog.log(evt);
      }
  
 +    /**
-+     * Returns the handler of the SQL {@code EXECUTE} statement: submits the named job to any node, with a string argument and a string
++     * Returns the handler of the SQL {@code EXECUTE} statement: submits the named job to any node, or to the node that holds the partition of the COLOCATE row, with a string argument and a string
 +     * result, through the same (secured, licensed) compute facade the public API uses.
 +     */
 +    private static ExecuteHandler computeExecuteHandler(IgniteCompute compute, Supplier<Collection<ClusterNode>> nodes) {
@@ -105,7 +112,13 @@ index afc65e22e0..c25ff121ed 100644
 +                    .resultClass(String.class)
 +                    .build();
 +
-+            return compute.executeAsync(JobTarget.anyNode(nodes.get()), descriptor, command.args());
++            var colocation = command.colocation();
++
++            JobTarget target = colocation == null
++                    ? JobTarget.anyNode(nodes.get())
++                    : JobTarget.colocated(colocation.table(), Tuple.create().set(colocation.keyColumn(), colocation.keyValue()));
++
++            return compute.executeAsync(target, descriptor, command.args());
 +        };
 +    }
 +
@@ -209,10 +222,10 @@ index f7932e0cd0..5750a69546 100644
          }
 diff --git a/modules/sql-engine/src/integrationTest/java/org/apache/ignite/internal/sql/engine/execute/ItSqlExecuteTest.java b/modules/sql-engine/src/integrationTest/java/org/apache/ignite/internal/sql/engine/execute/ItSqlExecuteTest.java
 new file mode 100644
-index 0000000000..dee3d2e65c
+index 0000000000..8b711fb286
 --- /dev/null
 +++ b/modules/sql-engine/src/integrationTest/java/org/apache/ignite/internal/sql/engine/execute/ItSqlExecuteTest.java
-@@ -0,0 +1,69 @@
+@@ -0,0 +1,112 @@
 +/*
 + *  Copyright (C) GridGain Systems. All Rights Reserved.
 + *  _________        _____ __________________        _____
@@ -228,6 +241,11 @@ index 0000000000..dee3d2e65c
 +import static org.junit.jupiter.api.Assertions.assertThrows;
 +
 +import java.util.List;
++import java.util.Set;
++import java.util.TreeSet;
++import org.apache.ignite.compute.JobDescriptor;
++import org.apache.ignite.compute.JobTarget;
++import org.apache.ignite.table.Tuple;
 +import org.apache.ignite.compute.ComputeJob;
 +import org.apache.ignite.compute.JobExecutionContext;
 +import org.apache.ignite.internal.sql.BaseSqlIntegrationTest;
@@ -265,6 +283,36 @@ index 0000000000..dee3d2e65c
 +    }
 +
 +    @Test
++    void colocatedRunsOnTheNodeThatOwnsTheKey() {
++        sql("CREATE TABLE colocated_t (id INT PRIMARY KEY, v INT)");
++
++        Set<String> nodesSeen = new TreeSet<>();
++
++        for (int key = 0; key < 40; key++) {
++            String expected = CLUSTER.node(0).compute().execute(
++                    JobTarget.colocated("COLOCATED_T", Tuple.create().set("ID", key)),
++                    JobDescriptor.builder(WhereJob.class).build(),
++                    null
++            );
++
++            List<List<Object>> rows = sql(
++                    "EXECUTE '" + WhereJob.class.getName() + "' COLOCATE 'COLOCATED_T' KEY id = " + key + " ARGS 'x'");
++
++            assertEquals(List.of(List.of(expected)), rows, "key " + key);
++
++            nodesSeen.add(expected);
++        }
++
++        // The keys must spread over more than one node, otherwise the check proves nothing.
++        assertEquals(initialNodes(), nodesSeen.size(), nodesSeen.toString());
++    }
++
++    @Test
++    void colocatedWithUnknownTableFails() {
++        assertThrows(Exception.class, () -> sql("EXECUTE '" + EchoJob.class.getName() + "' COLOCATE 'NO_SUCH_TABLE' KEY id = 1"));
++    }
++
++    @Test
 +    void unknownJobClassFails() {
 +        assertThrows(Exception.class, () -> sql("EXECUTE 'no.such.Job'"));
 +    }
@@ -272,6 +320,14 @@ index 0000000000..dee3d2e65c
 +    @Test
 +    void badUnitFormatFails() {
 +        assertThrows(Exception.class, () -> sql("EXECUTE '" + EchoJob.class.getName() + "' UNITS 'oops'"));
++    }
++
++    /** Job that returns the name of the node it runs on. */
++    public static class WhereJob implements ComputeJob<String, String> {
++        @Override
++        public @Nullable java.util.concurrent.CompletableFuture<String> executeAsync(JobExecutionContext context, @Nullable String arg) {
++            return java.util.concurrent.CompletableFuture.completedFuture(context.ignite().name());
++        }
 +    }
 +
 +    /** Job that echoes its argument. */
@@ -321,17 +377,18 @@ index 35cc69e64d..d223796add 100644
        "SqlAlterStatistics()",
      ]
 diff --git a/modules/sql-engine/src/main/codegen/includes/parserImpls.ftl b/modules/sql-engine/src/main/codegen/includes/parserImpls.ftl
-index c74262ddc1..f8c451b95c 100644
+index c74262ddc1..e5c19d8015 100644
 --- a/modules/sql-engine/src/main/codegen/includes/parserImpls.ftl
 +++ b/modules/sql-engine/src/main/codegen/includes/parserImpls.ftl
-@@ -1082,6 +1082,34 @@ SqlNode SqlCommitTransaction() :
+@@ -1082,6 +1082,43 @@ SqlNode SqlCommitTransaction() :
      }
  }
  
 +/**
-+ * EXECUTE 'job.class.Name' [UNITS 'unit:version' [, ...]] [ARGS 'argument']
++ * EXECUTE 'job.class.Name' [UNITS 'unit:version' [, ...]] [COLOCATE 'table' KEY column = literal] [ARGS 'argument']
 + *
-+ * Runs a compute job on a cluster node and returns its result as a string.
++ * Runs a compute job and returns its result as a string. Without COLOCATE the job runs on any node; with it, on a node that
++ * holds the partition of the table row identified by the key column and value.
 + */
 +SqlNode SqlExecute() :
 +{
@@ -340,6 +397,9 @@ index c74262ddc1..f8c451b95c 100644
 +    final List<SqlNode> units = new ArrayList<SqlNode>();
 +    SqlNode unit;
 +    SqlNode args = null;
++    SqlNode colocateTable = null;
++    SqlIdentifier keyColumn = null;
++    SqlNode keyValue = null;
 +}
 +{
 +    <EXECUTE> { s = span(); }
@@ -349,10 +409,15 @@ index c74262ddc1..f8c451b95c 100644
 +        ( <COMMA> unit = StringLiteral() { units.add(unit); } )*
 +    ]
 +    [
++        <COLOCATE> colocateTable = StringLiteral()
++        <KEY> keyColumn = SimpleIdentifier() <EQ> keyValue = Literal()
++    ]
++    [
 +        <ARGS> args = StringLiteral()
 +    ]
 +    {
-+        return new IgniteSqlExecute(s.end(this), (SqlLiteral) jobClass, new SqlNodeList(units, s.pos()), (SqlLiteral) args);
++        return new IgniteSqlExecute(s.end(this), (SqlLiteral) jobClass, new SqlNodeList(units, s.pos()), (SqlLiteral) args,
++                (SqlLiteral) colocateTable, keyColumn, (SqlLiteral) keyValue);
 +    }
 +}
 +
@@ -491,10 +556,10 @@ index 0fc5d54e69..fa5dfd6375 100644
          };
 diff --git a/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/exec/execute/ExecuteCommand.java b/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/exec/execute/ExecuteCommand.java
 new file mode 100644
-index 0000000000..15553e1b57
+index 0000000000..deaff67948
 --- /dev/null
 +++ b/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/exec/execute/ExecuteCommand.java
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,147 @@
 +/*
 + *  Copyright (C) GridGain Systems. All Rights Reserved.
 + *  _________        _____ __________________        _____
@@ -506,7 +571,10 @@ index 0000000000..15553e1b57
 +
 +package org.apache.ignite.internal.sql.engine.exec.execute;
 +
++import java.math.BigDecimal;
 +import java.util.List;
++import org.apache.calcite.sql.SqlLiteral;
++import org.apache.calcite.sql.type.SqlTypeName;
 +import org.apache.ignite.internal.sql.engine.sql.IgniteSqlExecute;
 +import org.apache.ignite.internal.tostring.S;
 +import org.jetbrains.annotations.Nullable;
@@ -521,11 +589,55 @@ index 0000000000..15553e1b57
 +
 +    private final @Nullable String args;
 +
++    private final @Nullable Colocation colocation;
++
++    /** Where to run a job so that it is next to the data of one table row. */
++    public static class Colocation {
++        private final String table;
++
++        private final String keyColumn;
++
++        private final Object keyValue;
++
++        /** Constructor. */
++        public Colocation(String table, String keyColumn, Object keyValue) {
++            this.table = table;
++            this.keyColumn = keyColumn;
++            this.keyValue = keyValue;
++        }
++
++        /** Table name, as written in the statement (parsed like any table name). */
++        public String table() {
++            return table;
++        }
++
++        /** Colocation key column. */
++        public String keyColumn() {
++            return keyColumn;
++        }
++
++        /** Key value: an {@link Integer}, {@link Long}, {@link java.math.BigDecimal} or {@link String}. */
++        public Object keyValue() {
++            return keyValue;
++        }
++
++        @Override
++        public String toString() {
++            return S.toString(Colocation.class, this);
++        }
++    }
++
 +    /** Constructor. */
 +    public ExecuteCommand(String jobClassName, List<String> units, @Nullable String args) {
++        this(jobClassName, units, args, null);
++    }
++
++    /** Constructor. */
++    public ExecuteCommand(String jobClassName, List<String> units, @Nullable String args, @Nullable Colocation colocation) {
 +        this.jobClassName = jobClassName;
 +        this.units = List.copyOf(units);
 +        this.args = args;
++        this.colocation = colocation;
 +    }
 +
 +    /** Creates the command from the AST node. */
@@ -534,11 +646,47 @@ index 0000000000..15553e1b57
 +
 +        assert jobClass != null;
 +
++        Colocation colocation = null;
++
++        if (sqlExecute.colocateTable() != null) {
++            SqlLiteral value = sqlExecute.keyValue();
++
++            Object key;
++
++            if (value.getTypeName() == SqlTypeName.DECIMAL || value.getTypeName() == SqlTypeName.BIGINT
++                    || value.getTypeName() == SqlTypeName.INTEGER) {
++                BigDecimal number = value.getValueAs(BigDecimal.class);
++
++                if (number.scale() > 0) {
++                    key = number;
++                } else if (number.compareTo(BigDecimal.valueOf(Integer.MIN_VALUE)) >= 0
++                        && number.compareTo(BigDecimal.valueOf(Integer.MAX_VALUE)) <= 0) {
++                    key = number.intValueExact();
++                } else {
++                    key = number.longValueExact();
++                }
++            } else {
++                key = value.getValueAs(String.class);
++            }
++
++            colocation = new Colocation(
++                    sqlExecute.colocateTable().getValueAs(String.class),
++                    sqlExecute.keyColumn().getSimple(),
++                    key
++            );
++        }
++
 +        return new ExecuteCommand(
 +                jobClass,
 +                sqlExecute.units(),
-+                sqlExecute.args() == null ? null : sqlExecute.args().getValueAs(String.class)
++                sqlExecute.args() == null ? null : sqlExecute.args().getValueAs(String.class),
++                colocation
 +        );
++    }
++
++    /** Colocation of the job, or {@code null} to run on any node. */
++    public @Nullable Colocation colocation() {
++        return colocation;
 +    }
 +
 +    public String jobClassName() {
@@ -727,10 +875,10 @@ index 93ef14259f..3d5373bd4c 100644
  
 diff --git a/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/sql/IgniteSqlExecute.java b/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/sql/IgniteSqlExecute.java
 new file mode 100644
-index 0000000000..c279155956
+index 0000000000..4bad975b3e
 --- /dev/null
 +++ b/modules/sql-engine/src/main/java/org/apache/ignite/internal/sql/engine/sql/IgniteSqlExecute.java
-@@ -0,0 +1,124 @@
+@@ -0,0 +1,176 @@
 +/*
 + *  Copyright (C) GridGain Systems. All Rights Reserved.
 + *  _________        _____ __________________        _____
@@ -746,6 +894,7 @@ index 0000000000..c279155956
 +import java.util.List;
 +import java.util.Objects;
 +import org.apache.calcite.sql.SqlCall;
++import org.apache.calcite.sql.SqlIdentifier;
 +import org.apache.calcite.sql.SqlKind;
 +import org.apache.calcite.sql.SqlLiteral;
 +import org.apache.calcite.sql.SqlNode;
@@ -756,7 +905,7 @@ index 0000000000..c279155956
 +import org.jetbrains.annotations.Nullable;
 +
 +/**
-+ * Parse tree for {@code EXECUTE 'job.class' [UNITS 'unit:version', ...] [ARGS 'argument']} statement.
++ * Parse tree for {@code EXECUTE 'job.class' [UNITS 'unit:version', ...] [COLOCATE 'table' KEY column = literal] [ARGS 'argument']} statement.
 + */
 +public class IgniteSqlExecute extends SqlCall {
 +    /** EXECUTE operator. */
@@ -768,7 +917,8 @@ index 0000000000..c279155956
 +        /** {@inheritDoc} */
 +        @Override
 +        public SqlCall createCall(@Nullable SqlLiteral functionQualifier, SqlParserPos pos, @Nullable SqlNode... operands) {
-+            return new IgniteSqlExecute(pos, (SqlLiteral) operands[0], (SqlNodeList) operands[1], (SqlLiteral) operands[2]);
++            return new IgniteSqlExecute(pos, (SqlLiteral) operands[0], (SqlNodeList) operands[1], (SqlLiteral) operands[2],
++                    (SqlLiteral) operands[3], (SqlIdentifier) operands[4], (SqlLiteral) operands[5]);
 +        }
 +    }
 +
@@ -780,9 +930,27 @@ index 0000000000..c279155956
 +
 +    private final @Nullable SqlLiteral args;
 +
++    private final @Nullable SqlLiteral colocateTable;
++
++    private final @Nullable SqlIdentifier keyColumn;
++
++    private final @Nullable SqlLiteral keyValue;
++
 +    /** Constructor. */
-+    public IgniteSqlExecute(SqlParserPos pos, SqlLiteral jobClass, SqlNodeList units, @Nullable SqlLiteral args) {
++    public IgniteSqlExecute(
++            SqlParserPos pos,
++            SqlLiteral jobClass,
++            SqlNodeList units,
++            @Nullable SqlLiteral args,
++            @Nullable SqlLiteral colocateTable,
++            @Nullable SqlIdentifier keyColumn,
++            @Nullable SqlLiteral keyValue
++    ) {
 +        super(pos);
++
++        this.colocateTable = colocateTable;
++        this.keyColumn = keyColumn;
++        this.keyValue = keyValue;
 +
 +        this.jobClass = Objects.requireNonNull(jobClass, "jobClass");
 +        this.units = Objects.requireNonNull(units, "units");
@@ -810,6 +978,21 @@ index 0000000000..c279155956
 +        return args;
 +    }
 +
++    /** Table whose partition the job should run next to, or {@code null} to run on any node. */
++    public @Nullable SqlLiteral colocateTable() {
++        return colocateTable;
++    }
++
++    /** Name of the colocation key column, or {@code null}. */
++    public @Nullable SqlIdentifier keyColumn() {
++        return keyColumn;
++    }
++
++    /** Value of the colocation key, or {@code null}. */
++    public @Nullable SqlLiteral keyValue() {
++        return keyValue;
++    }
++
 +    /** {@inheritDoc} */
 +    @Override
 +    public SqlOperator getOperator() {
@@ -819,11 +1002,14 @@ index 0000000000..c279155956
 +    /** {@inheritDoc} */
 +    @Override
 +    public List<SqlNode> getOperandList() {
-+        List<SqlNode> res = new ArrayList<>(3);
++        List<SqlNode> res = new ArrayList<>(6);
 +
 +        res.add(jobClass);
 +        res.add(units);
 +        res.add(args);
++        res.add(colocateTable);
++        res.add(keyColumn);
++        res.add(keyValue);
 +
 +        return res;
 +    }
@@ -846,6 +1032,20 @@ index 0000000000..c279155956
 +            }
 +
 +            writer.endList(frame);
++        }
++
++        if (colocateTable != null) {
++            writer.keyword("COLOCATE");
++
++            colocateTable.unparse(writer, leftPrec, rightPrec);
++
++            writer.keyword("KEY");
++
++            keyColumn.unparse(writer, leftPrec, rightPrec);
++
++            writer.keyword("=");
++
++            keyValue.unparse(writer, leftPrec, rightPrec);
 +        }
 +
 +        if (args != null) {
@@ -928,10 +1128,10 @@ index 4762ade020..2154c43ef5 100644
          private final SqlQueryType type;
 diff --git a/modules/sql-engine/src/test/java/org/apache/ignite/internal/sql/engine/sql/SqlExecuteParserTest.java b/modules/sql-engine/src/test/java/org/apache/ignite/internal/sql/engine/sql/SqlExecuteParserTest.java
 new file mode 100644
-index 0000000000..b9aadbc0a7
+index 0000000000..13537cc221
 --- /dev/null
 +++ b/modules/sql-engine/src/test/java/org/apache/ignite/internal/sql/engine/sql/SqlExecuteParserTest.java
-@@ -0,0 +1,67 @@
+@@ -0,0 +1,88 @@
 +/*
 + *  Copyright (C) GridGain Systems. All Rights Reserved.
 + *  _________        _____ __________________        _____
@@ -987,6 +1187,22 @@ index 0000000000..b9aadbc0a7
 +        expectUnparsed(execute, "EXECUTE 'org.example.MyJob' UNITS 'a:1.0.0', 'b:2.0.0' ARGS '{\"x\":1}'");
 +    }
 +
++    @Test
++    public void colocate() {
++        IgniteSqlExecute execute = assertInstanceOf(IgniteSqlExecute.class,
++                parse("EXECUTE 'org.example.MyJob' UNITS 'a:1' COLOCATE 'CUSTOMER' KEY customer_id = 42 ARGS 'x'"));
++
++        assertEquals("CUSTOMER", execute.colocateTable().toValue());
++        assertEquals("CUSTOMER_ID", execute.keyColumn().getSimple());
++        assertEquals("42", execute.keyValue().toValue());
++        assertEquals("x", execute.args().toValue());
++
++        IgniteSqlExecute text = assertInstanceOf(IgniteSqlExecute.class, parse("EXECUTE 'j' COLOCATE 't' KEY k = 'abc'"));
++
++        assertEquals("abc", text.keyValue().toValue());
++        assertNull(text.args());
++    }
++
 +    @ParameterizedTest
 +    @ValueSource(strings = {
 +            "EXECUTE",
@@ -994,6 +1210,11 @@ index 0000000000..b9aadbc0a7
 +            "EXECUTE 'job' UNITS",
 +            "EXECUTE 'job' ARGS 1",
 +            "EXECUTE 'job' ARGS 'a' UNITS 'u:1'",
++            "EXECUTE 'job' COLOCATE 't'",
++            "EXECUTE 'job' COLOCATE 't' KEY",
++            "EXECUTE 'job' COLOCATE 't' KEY k",
++            "EXECUTE 'job' COLOCATE 't' KEY k = ",
++            "EXECUTE 'job' ARGS 'a' COLOCATE 't' KEY k = 1",
 +    })
 +    public void invalid(String stmt) {
 +        assertThrowsSqlException(Sql.STMT_PARSE_ERR, "Failed to parse query", () -> parse(stmt));

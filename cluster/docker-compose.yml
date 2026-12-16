@@ -4,9 +4,10 @@
 # once and stay warm. Start with ./cluster.sh up: the cluster has to be initialised once, after all nodes have started.
 x-node: &node
   # the official image minus its columnar module, which crashes on Apple Silicon in 9.2.0-b1 (see Dockerfile)
-  image: gg-sybase-wasm-node:${GG_VERSION:-9.2.0-b1}
+  image: gg-sybase-wasm-node:${GG_TAG:-9.2.0-b1}
   build:
     context: .
+    dockerfile: ${GG_DOCKERFILE:-Dockerfile}
     args:
       GG_VERSION: ${GG_VERSION:-9.2.0-b1}
   environment:

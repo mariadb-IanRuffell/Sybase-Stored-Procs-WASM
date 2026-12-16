@@ -8,7 +8,7 @@ a patch to GridGain, so it is optional and separate from the job itself.
 ## Requirements
 
 ### Requirement: Statement syntax
-The patched SQL parser SHALL accept `EXECUTE 'job.class.Name' [UNITS 'unit:version' [, ...]] [ARGS 'argument']`.
+The patched SQL parser SHALL accept `EXECUTE 'job.class.Name' [UNITS 'unit:version' [, ...]] [COLOCATE 'table' KEY column = literal] [ARGS 'argument']`, with the clauses in that order.
 
 #### Scenario: Run a procedure
 - **WHEN** a client runs `EXECUTE 'example.sybase.SybaseWasmJob' UNITS 'sybase-wasm-example:1.0.0' ARGS '{"procedure":"sp_customer_360","parameters":{"customer_id":1}}'`
@@ -40,11 +40,25 @@ If no compute handler is registered the statement SHALL fail with "EXECUTE is no
 - **THEN** the statement fails with that message
 
 ### Requirement: Target
-The statement SHALL submit to any node (`JobTarget.anyNode`). It has no key from which to derive a colocation target (see `changes/colocated-dispatch`).
+Without `COLOCATE` the statement SHALL submit the job to any node. With `COLOCATE 'table' KEY column = literal` it SHALL submit it to the node that holds the
+partition of that table row, as `JobTarget.colocated(table, key)` does. An integer key that fits 32 bits SHALL be passed as an INT, a larger one as a BIGINT,
+a decimal as a DECIMAL and a string literal as a string. An unknown table SHALL fail the statement.
 
 #### Scenario: Any node
-- **WHEN** an `EXECUTE` runs on a 3-node cluster
+- **WHEN** an `EXECUTE` without `COLOCATE` runs on a 3-node cluster
 - **THEN** any node may execute the job
+
+#### Scenario: Colocated
+- **WHEN** `EXECUTE 'job' COLOCATE 'CUSTOMER' KEY customer_id = 7` runs
+- **THEN** the job runs on the same node the compute API picks for customer 7
+
+#### Scenario: Unknown table
+- **WHEN** `COLOCATE 'NO_SUCH_TABLE' KEY id = 1` is used
+- **THEN** the statement fails with a table-not-found error
+
+#### Scenario: Clause order
+- **WHEN** `ARGS` is written before `COLOCATE`
+- **THEN** the statement fails to parse
 
 ### Requirement: Client demonstrations
 The package SHALL include a JDBC demo and a C++/ODBC demo that run a procedure through `EXECUTE`, and an embedded-node server for them.

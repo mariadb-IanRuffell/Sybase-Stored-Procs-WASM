@@ -61,6 +61,20 @@ export GG_LICENSE_FILE=/path/to/gridgain-license.json   # optional; never commit
 cd implementation/GG-9-WASM-Sybase/parity && mvn -q dependency:copy-dependencies && java -cp "target/lib/*" ../../../cluster/Smoke.java ../generated/customer360-schema.sql
 ```
 
+SQL `EXECUTE` (with `COLOCATE`) needs a GridGain built with the patch, not the stock image. With the patch applied to a GridGain 9 checkout:
+
+```sh
+GG_SOURCE=/path/to/gridgain-9 ./cluster/build-patched-image.sh      # gradle distZip, then a Docker image from the built jars
+export GG_TAG=patched GG_DOCKERFILE=Dockerfile.patched
+./cluster/cluster.sh wipe && ./cluster/cluster.sh up                 # fresh data: the on-disk format differs from 9.2.0-b1
+```
+
+```sql
+EXECUTE 'example.sybase.SybaseWasmJob' UNITS 'sybase-wasm-example:latest'
+    COLOCATE 'CUSTOMER' KEY customer_id = 1
+    ARGS '{"procedure":"sp_customer_360","parameters":{"customer_id":1}}'
+```
+
 The ASE parity harness (`implementation/GG-9-WASM-Sybase/parity/`) needs only an ASE server and a GridGain cluster; see the host README.
 
 ## Using it

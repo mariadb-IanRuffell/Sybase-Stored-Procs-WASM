@@ -16,8 +16,8 @@
 - [ ] 3.3 Confirm results are identical for every checked procedure
 
 ## 4. EXECUTE
-- [ ] 4.1 Add the `COLOCATE ... KEY ...` clause to the grammar, parse tree and handler
-- [ ] 4.2 Tests: colocated run, bad table, bad key type
+- [x] 4.1 Add the `COLOCATE ... KEY ...` clause to the grammar, parse tree and handler (syntax: `COLOCATE 'table' KEY column = literal`)
+- [x] 4.2 Tests: parser tests, a 3-node integration test, and `cluster/ExecuteColocated.java` on a patched Docker cluster (bad table covered; bad key type not)
 - [ ] 4.3 Update the JDBC and ODBC demos
 
 ## 5. Docs

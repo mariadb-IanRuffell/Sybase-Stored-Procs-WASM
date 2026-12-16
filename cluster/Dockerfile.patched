@@ -1,0 +1,13 @@
+# GridGain 9 built from a source checkout that carries the SQL EXECUTE patch (see build-patched-image.sh).
+# The runtime (JRE, .NET, entrypoint, config layout, lib/bootstrap-functions.sh) comes from the official image; only the node's jars are
+# replaced by the ones built from source. The built distribution has no columnar module, so the Apple Silicon crash that Dockerfile
+# works around does not arise.
+ARG GG_VERSION=9.2.0-b1
+FROM gridgain/gridgain9:${GG_VERSION}
+USER root
+RUN cp /opt/gridgain/lib/bootstrap-functions.sh /tmp/bootstrap-functions.sh \
+    && rm -rf /opt/gridgain/lib/*
+COPY --chown=gridgain dist/lib/ /opt/gridgain/lib/
+RUN mv /tmp/bootstrap-functions.sh /opt/gridgain/lib/bootstrap-functions.sh \
+    && chown gridgain:gridgain /opt/gridgain/lib/bootstrap-functions.sh
+USER gridgain

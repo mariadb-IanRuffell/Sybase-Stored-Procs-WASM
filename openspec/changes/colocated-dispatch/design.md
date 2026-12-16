@@ -37,7 +37,7 @@ Two options:
 - **Explicit clause:** `EXECUTE 'job' UNITS '...' COLOCATE 'CUSTOMER' KEY '1' ARGS '...'`. Simple, visible, no manifest read in the SQL layer.
 - **Derived:** the handler reads the manifest from the unit. Couples the SQL layer to the job's resources; reject.
 
-Choose the explicit clause. The key is a string and converted to the table's key type.
+Chosen and implemented: `COLOCATE 'table' KEY column = literal`. The column is named in the statement, because the public colocated target needs a key tuple with column names. The literal becomes an INT, BIGINT, DECIMAL or string.
 
 ## Compatibility
 
