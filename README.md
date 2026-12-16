@@ -1,0 +1,50 @@
+# Sybase stored procedures on GridGain 9 under WebAssembly: specification
+
+This folder holds an [OpenSpec](https://github.com/Fission-AI/OpenSpec) specification for running SAP/Sybase ASE
+Transact-SQL stored procedures inside a GridGain 9 cluster. A compiler turns each procedure into a WebAssembly (WASM)
+module. A compute job on a cluster node hosts the module, and all data access goes through GridGain SQL.
+
+It is written to stand alone. It describes the behaviour of the system, not any particular repository, data
+pipeline or customer, and it does not depend on any other project.
+
+```
+openspec/
+  project.md                  goals, context, conventions, non-goals, open questions
+  specs/                      what the system does today (source of truth)
+    procedure-compilation/    T-SQL source to WASM module, ABI and SQL bindings
+    procedure-invocation/     the compute job: request, response, dispatch
+    typed-values/             ASE types, handles, NULL, JSON encoding
+    sql-host-interface/       how WASM reaches GridGain SQL
+    transactions/             BEGIN/COMMIT/ROLLBACK, identities, cursors, nested calls
+    result-reporting/         result sets, messages, status, outputs, errors
+    execution-engines/        interpreter, run-time AOT, build-time AOT
+    read-consistency/         read modes and observable timestamps
+    tracing/                  per-call event trace
+    resource-limits/          buffers, counters, depth, cancellation
+    sql-execute-statement/    SQL EXECUTE statement over JDBC/ODBC (GridGain patch)
+    metadata-adaptations/     GridGain catalog ports of ASE system procedures, mocks
+    deployment-packaging/     deployment unit, node libraries, build
+    verification/             regression, parity and corpus checks
+  changes/                    proposed changes, not yet part of the specs
+    colocated-dispatch/       route calls to the node that owns the data
+```
+
+Suggested reading order: `project.md`, then `procedure-invocation`, `sql-host-interface` and `transactions`.
+
+## Using it
+
+The layout follows OpenSpec conventions: `specs/<capability>/spec.md` states requirements with `SHALL` and
+`#### Scenario:` blocks, and each change under `changes/<id>/` has a proposal, tasks, an optional design and spec
+deltas (`## ADDED`, `## MODIFIED`, `## REMOVED Requirements`). With the OpenSpec CLI installed:
+
+```sh
+openspec list --specs
+openspec validate --strict
+openspec archive colocated-dispatch --yes   # after implementing, merges the delta into specs/
+```
+
+## Status of the statements in the specs
+
+The specs record behaviour that was implemented and checked against a disposable GridGain 9.2 node and a 3-node
+cluster. Each requirement says **what** must hold. Anything not checked against a real ASE server is marked in
+`verification` and in the limitations in `project.md`. Equivalence with ASE is not claimed.
