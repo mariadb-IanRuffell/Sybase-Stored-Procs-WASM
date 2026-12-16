@@ -433,9 +433,27 @@ runtime and wasm jars into each node's `lib/` directory (see the performance sec
 ./deploy.sh      # Maven build (pom.xml) and REST deploy of unit sybase-wasm-example, old versions removed
 ```
 
-`deploy.sh` reads the cluster's REST address from its environment. The ASE parity harness that compared results with a
-live Sybase server is **not included** in this repository: it depended on an environment outside it. See
-`openspec/specs/verification`.
+`deploy.sh` reads the cluster's REST address from `GG_REST` (default `http://localhost:11300`).
+
+### Parity against a real Sybase ASE
+
+[`parity/`](parity/) runs the real stored procedures on ASE and their WASM compilations on GridGain with the same inputs,
+and compares return status, error number, output parameters, result sets and the rows left behind: 22 checks for
+`sp_add_order_item` and 82 for the other five Customer 360 procedures. It needs only a Sybase ASE 16 server, a GridGain 9
+cluster with the unit deployed, JDK 21, Maven and Python 3. There is no other infrastructure.
+
+```sh
+export ASE_URL=jdbc:jtds:sybase://ase-host:5000/testdb ASE_USER=tester ASE_PASSWORD=...
+export GG_ADDRS=node1:10800 GG_JDBC=jdbc:ignite:thin://node1:10800
+./deploy.sh                       # deploy the unit
+./parity/parity.sh --setup-ase    # first run: create schema, seed and procedures in ASE (drops the Customer 360 tables)
+./parity/parity.sh                # later runs
+```
+
+Before each comparison `parity/Sync.java` recreates the GridGain tables from `generated/customer360-schema.sql`, copies
+every row from ASE over JDBC and points the `id_seq` counters past the copied ids, so no replication pipeline is needed.
+The reference schema, procedures and the deterministic seed generator are in [`sql/reference`](../../sql/reference).
+The harness has been compiled but **not yet run against a live ASE in this repository**.
 
 The cluster and embedded demo share these GridGain adaptations:
 

@@ -43,12 +43,24 @@ Saved results SHALL be accepted only if the source hash, artifact digest and com
 - **THEN** old results are not counted as passing
 
 ### Requirement: ASE parity for Customer 360
-Parity scripts SHALL run the same cases on a live ASE server and GridGain and compare return status, error number,
+Parity scripts SHALL run the same cases on a live ASE server and on GridGain and compare return status, error number,
 outputs, result sets and resulting rows: 22 checks for `sp_add_order_item` and 82 for the other five.
 
 #### Scenario: Parity case
 - **WHEN** a missing item is added on both systems
 - **THEN** status, error and rows match
+
+### Requirement: Parity harness is self-contained
+The harness SHALL need only an ASE server, a GridGain cluster with the unit deployed, and standard tooling (JDK, Maven,
+Python). It SHALL NOT depend on any replication or change-capture pipeline.
+
+#### Scenario: State alignment
+- **WHEN** a comparison starts
+- **THEN** the harness recreates the GridGain tables from the generated schema, copies every Sybase row over JDBC, sets the identity counters past the copied ids, and fails if any row count differs
+
+#### Scenario: Fresh ASE
+- **WHEN** run with `--setup-ase`
+- **THEN** it creates the reference schema, a deterministic seed and the six procedures in ASE first
 
 ### Requirement: What is not claimed
 The corpus SHALL NOT be claimed equivalent to ASE; it has not run against ASE. The documentation SHALL say so.

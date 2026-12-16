@@ -51,7 +51,7 @@ mvn -q -DskipTests package                                          # deployment
 GG_SOURCE=/path/to/gridgain-9 ./run_customer360.sh                  # embedded-node regression (needs a GridGain 9 checkout)
 ```
 
-The ASE parity harness is not included: it needed a live Sybase server and tooling outside this repository.
+The ASE parity harness (`implementation/GG-9-WASM-Sybase/parity/`) needs only an ASE server and a GridGain cluster; see the host README.
 
 ## Using it
 
